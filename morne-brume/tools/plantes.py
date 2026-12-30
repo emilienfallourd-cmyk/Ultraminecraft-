@@ -42,7 +42,9 @@ class Card:
         V=np.vstack(s.V);F=np.vstack(s.F).astype(np.int64);A=np.vstack(s.A);w,h=W*ss,H*ss;p=np.stack([(V[:,0]-x0)/(x1-x0)*w,(y1-V[:,1])/(y1-y0)*h,V[:,2]],1);b=np.zeros((h,w,8));z=np.full((h,w),-1e9);ras(p,F,A,w,h,b,z,0)
         m=z>-1e8;n=b[...,:3];fl=np.where(n[...,2:3]<0,-1,1);n=n*fl;u,v,r,ty=[b[...,k] for k in (3,4,5,6)];col=pal(u,v,r,ty,fl[...,0]);
         # occlusion douce entre feuilles
-        zz=np.where(m,z,np.nan);zb=np.where(m,z,z[m].mean() if m.any() else 0);sh=np.clip((ni.maximum_filter(ni.gaussian_filter(zb,ss*2),ss*5)-zb)/((x1-x0)*.10),0,1);col=col*(1-.45*sh)[...,None]
+        zz=np.where(m,z,np.nan);zb=np.where(m,z,z[m].mean() if m.any() else 0);sh=np.clip((ni.maximum_filter(ni.gaussian_filter(zb,ss*2),ss*5)-zb)/((x1-x0)*.10),0,1);col=col*(1-.62*sh)[...,None]
+        # grain naturel : marbrures larges, taches fines, poussiere
+        g=np.random.default_rng(int(W*7+H));q=lambda k:(lambda e:(e-e.mean())/(e.std()+1e-9))(ni.gaussian_filter(g.standard_normal((h,w)),k));m1,m2,m3=q(ss*5.),q(ss*1.6),q(ss*.55);col=col*np.clip(1+.10*m1+.09*m2+.07*m3,.45,1.6)[...,None];col=col+np.maximum(m2-1.7,0)[...,None]*np.array([.05,.03,.0])
         a=m.astype(float);D=lambda q:q.reshape(H,ss,W,ss,-1).mean((1,3)); al=D(a[...,None])[...,0];c=D(col*a[...,None])/np.maximum(al,1e-3)[...,None];nn=D(n*a[...,None])/np.maximum(al,1e-3)[...,None];i=ni.distance_transform_edt(al<.08,return_distances=False,return_indices=True);c=c[i[0],i[1]];nn=nn[i[0],i[1]];nn/=np.linalg.norm(nn,axis=-1,keepdims=True)+1e-9;return np.clip(c,0,1),nn,np.clip(al*1.2,0,1)
 def pal(c0,c1,ve=.25,vf=14,spec=None,dry=.12,stem=(.24,.20,.11)):
     c0,c1=np.array(c0),np.array(c1);stem=np.array(stem)
@@ -82,15 +84,30 @@ def atlas():
         for i in range(n):
             p,q=B[R.integers(len(B))];p=np.array(p);q=np.array(q);t=R.uniform(.12,1.05);b=p+(q-p)*t;a=R.uniform(0,2*math.pi);dd=(q-p)/np.linalg.norm(q-p)*.55+np.array([math.cos(a),math.sin(a)-hang,R.uniform(-.4,.7)])*.8;c.leaf(b,dd,R.uniform(*Ls),W,pr,(R.normal(0,.35),R.normal(.15,.3),1),curl=R.uniform(.05,.3),fold=R.uniform(.1,.35),nu=3,nv=5,ty=1 if flower and R.random()<flower else 0)
         return c
-    put('ficus',512,512,(-.55,.55,-.02,1.08),twig(560,(.065,.10),.021,ov,15),pal((.055,.13,.035),(.16,.26,.065),.30,7,dry=.05))
-    put('kapok',512,512,(-.55,.55,-.02,1.08),twig(820,(.055,.085),.0135,ov,17,.25),pal((.08,.155,.045),(.22,.31,.09),.25,8,dry=.06))
+    def branche(n,Ls,W,pr,ns,nt,hang=0,amas=.055):
+        """grande branche d'arbre, 4 a 5 m : trois niveaux de rameaux, petites feuilles en bouquets"""
+        c=Card();c.stem([(0,0,-.1),(.02,.3,-.08),(-.015,.62,-.1),(0,.9,-.12)],.012,.002);T=[]
+        for i in range(ns):
+            y=.10+.78*i/(ns-1);s=1 if i%2 else -1;a=math.radians(R.uniform(12,58));l=R.uniform(.30,.50)*(1.12-.42*y);p=np.array([0,y,-.09]);d=np.array([s*math.cos(a),math.sin(a),R.uniform(-.25,.25)]);q=p+d*l;m=(p+q)/2+np.array([0,.025,0]);c.stem([p,m,q],.0055,.0012,n=4)
+            for k in range(nt):
+                t=.22+.78*(k+R.random()*.6)/nt;b=p+(q-p)*t+np.array([0,.025*4*t*(1-t),0]);e=a+(1 if k%2 else -1)*R.uniform(.35,1.1);dd=np.array([s*math.cos(e),math.sin(e)-hang,R.uniform(-.35,.35)]);g=b+dd*R.uniform(.06,.15)*(1.2-.5*t);c.stem([b,g],.0022,.0008,n=3);T.append((b,g,R.random(),R.uniform(-.07,.07)))
+        w=np.array([1. if R.random()<.86 else .12 for _ in T]);w/=w.sum()
+        for _ in range(n):
+            b,g,h,z=T[R.choice(len(T),p=w)];t=R.uniform(.1,1.08);o=R.normal(0,amas*.30,3)*np.array([1,1,.6]);a=R.uniform(0,2*math.pi);dd=(g-b)/np.linalg.norm(g-b)*.5+np.array([math.cos(a),math.sin(a)-hang,R.uniform(-.3,.7)])*.8;c.leaf(b+(g-b)*t+o+[0,0,z],dd,R.uniform(*Ls),W,pr,(R.normal(0,.45),R.normal(.15,.35),1),curl=R.uniform(.05,.3),fold=R.uniform(.1,.35),nu=3,nv=3,rnd=np.clip(h*.72+R.normal(.12,.16),0,.999))
+        return c
+    put('ficus',512,512,(-.55,.55,-.02,1.08),branche(4600,(.020,.032),.0068,ov,17,8),pal((.034,.082,.022),(.135,.212,.052),.16,3,dry=.012))
+    put('kapok',512,512,(-.55,.55,-.02,1.08),branche(4800,(.019,.030),.0052,ov,19,8,.22),pal((.050,.102,.028),(.180,.250,.068),.14,3,dry=.014))
     c=Card() # albizia : feuillage tres fin
-    c.stem([(0,0,0),(0,.5,.02),(0,.95,0)],.012,.003)
-    for i in range(34):
-        y=.06+.88*(i//2)/17;s=1 if i%2 else -1;a=math.radians(R.uniform(12,45));l=R.uniform(.30,.48)*(1.1-.3*y);p=np.array([0,y,R.uniform(-.1,.1)]);d=np.array([s*math.cos(a),math.sin(a),R.uniform(-.15,.15)]);c.stem([p,p+d*l],.004,.0015,n=3)
-        for j in range(17):
-            for e in (-1,1): dd=np.array([-d[1]*e,d[0]*e,R.uniform(-.2,.3)])+d*.35;c.leaf(p+d*l*(j+1)/17,dd,.045,.0085,ov,(0,0,1),nu=3,nv=4)
-    put('albizia',512,512,(-.52,.52,0,1.06),c,pal((.13,.20,.055),(.27,.34,.10),.2,1,dry=.07))
+    c.stem([(0,0,0),(0,.5,.02),(0,.95,0)],.010,.002)
+    for i in range(30):
+        y=.06+.88*(i//2)/15;s=1 if i%2 else -1;a=math.radians(R.uniform(8,50));l=R.uniform(.30,.50)*(1.1-.3*y);p=np.array([0,y,R.uniform(-.1,.1)]);d=np.array([s*math.cos(a),math.sin(a),R.uniform(-.15,.15)]);c.stem([p,p+d*l],.0035,.001,n=3)
+        for k in range(9):
+            for e in (-1,1):
+                b=p+d*l*(k+1.2)/9.4;g=np.array([-d[1]*e*s,d[0]*e*s,R.uniform(-.3,.3)])*.8+d*.6;g/=np.linalg.norm(g);lg=R.uniform(.045,.085);h=R.random()
+                if R.random()<.1: continue
+                for q in range(8):
+                    for u in (-1,1): c.leaf(b+g*lg*(q+1)/8,np.array([-g[1]*u,g[0]*u,R.uniform(-.2,.3)])+g*.5,.0185,.0042,ov,(R.normal(0,.3),R.normal(0,.3),1),nu=3,nv=3,rnd=np.clip(h*.7+R.normal(.14,.14),0,.999))
+    put('albizia',512,512,(-.52,.52,0,1.06),c,pal((.085,.145,.038),(.230,.295,.085),.14,1,dry=.012))
     c=Card();c.stem([(0,0,0),(0,1,0)],.02,.006) # araucaria : rameau d'ecailles
     for i in range(520): y=(i/520);a=i*2.39996;d=np.array([math.cos(a)*.85,.55,math.sin(a)*.85]);c.leaf((d[0]*.014,y*.97,d[2]*.014),d,.062*(1-.45*y),.0125,ov,(-d[0]*.4,.8,1-abs(d[0])*.3),curl=-.12,fold=.35,nu=3,nv=4,rnd=R.uniform(.15,.85))
     put('araucaria',192,1024,(-.095,.095,0,1.02),c,pal((.055,.115,.045),(.13,.20,.07),.2,1,dry=.02))
@@ -113,10 +130,10 @@ def atlas():
         t=.08+.91*i/57;L=.155*math.sin(min(t*1.8+.4,1)*math.pi*.5)*(1-max(t-.55,0)*1.6)
         for s in (-1,1): c.leaf((0,t,0),(s,.55,.10),L,.0075,lin,(0,0,1),curl=-.05,fold=.6,nu=3,nv=5,rnd=R.uniform(.2,.8))
     put('cycas',192,768,(-.17,.17,0,1.03),c,pal((.06,.13,.045),(.14,.22,.07),.3,1,dry=.03,stem=(.25,.26,.10)))
-    put('fleurs',512,512,(-.55,.55,-.02,1.08),twig(210,(.09,.15),.040,ov,9,0,.16),pal((.07,.17,.045),(.18,.30,.08),.3,7,spec=(.62,.07,.05),dry=.03))
+    put('fleurs',512,512,(-.55,.55,-.02,1.08),twig(620,(.055,.095),.0215,ov,15,0,.035),pal((.050,.120,.033),(.150,.245,.062),.26,7,spec=(.40,.030,.045),dry=.02))
     c=Card()
     for i in range(130): x=R.uniform(-.85,.85);h=R.uniform(.45,1.)*(1-.35*abs(x));c.leaf((x,0,R.uniform(-.2,.2)),(R.normal(0,.24),1,R.uniform(-.1,.2)),h,.0125,lin,(R.normal(0,.5),0,1),curl=R.uniform(-.25,.35),fold=.3,nu=3,nv=8,droop=0)
-    put('herbes',512,320,(-1.05,1.05,0,1.05),c,pal((.15,.24,.06),(.36,.40,.15),.2,1,dry=.22))
+    put('herbes',512,320,(-1.05,1.05,0,1.05),c,pal((.115,.185,.045),(.29,.31,.115),.2,1,dry=.16))
     c=Card();c.stem([(.02*math.sin(y*17),y,0) for y in np.linspace(0,1,40)],.010,.007,n=5) # liane
     for i in range(70): y=R.random();a=R.uniform(0,6.28);c.leaf((0,y,0),(math.cos(a),-.5,math.sin(a)),R.uniform(.05,.085),.02,ov,(R.normal(0,.4),.3,1),nu=3,nv=5)
     put('liane',160,1024,(-.10,.10,0,1),c,pal((.08,.17,.045),(.19,.29,.08),.3,4,dry=.08))
