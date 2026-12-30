@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Morne-Brume</title>
+<meta name="claude:search" content="Jeu d'exploration 3D en monde ouvert à la première personne. On y garde une réserve de dinosaures imaginaire sur une île volcanique, en 1993 : conduite d'un tout-terrain, clôtures à réparer, photos d'espèces pour un carnet, sept missions, cycle jour et nuit. Image réaliste, écrans cathodiques, commandes tactiles sur téléphone. Autres noms : jeu de dinosaures, safari, simulation de parc.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f3a41">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="toile" aria-label="Vue du jeu"></canvas>
+
+<div id="hud" hidden>
+  <canvas id="boussole" width="520" height="44" aria-hidden="true"></canvas>
+  <div id="objectif"><b></b><span></span><em></em></div>
+  <div id="radio" role="status"><b></b><p></p></div>
+  <div id="invite"><kbd>E</kbd><span></span><i></i></div>
+  <div id="info" role="status"></div>
+  <div id="titre"></div>
+  <div id="etat"><div id="vie"><i></i></div><div id="souffle"><i></i></div></div>
+  <div id="bord"><b id="vitesse"></b><span id="fusees"></span></div>
+  <canvas id="recepteur" width="220" height="150" hidden aria-label="Récepteur de balise"></canvas>
+  <div id="viseur" hidden><u></u><u></u><u></u><u></u><s></s><p></p><small></small></div>
+  <div id="cadran" hidden aria-hidden="true"></div>
+</div>
+
+<div id="tactile" hidden>
+  <div id="manche"><i></i></div>
+  <div id="boutons"></div>
+  <div id="pedales" hidden><button id="frein">Frein</button><button id="gaz">Gaz</button></div>
+  <div id="haut"><button data-a="carte">Carte</button><button data-a="carnet">Carnet</button><button data-a="menu">Pause</button></div>
+</div>
+
+<div id="vhs" hidden><b></b><span></span></div>
+
+<main id="accueil">
+  <h1>Morne-Brume</h1>
+  <p id="sous">Réserve de dinosaures, île volcanique, juin 1993</p>
+  <div id="charge"><div><i></i></div><span>Chargement de l’île</span></div>
+  <nav id="menu" hidden></nav>
+  <p id="orig">Jeu original : île, histoire, bâtiments et créatures imaginés pour Morne-Brume.</p>
+</main>
+
+<section id="panneau" hidden aria-modal="true" role="dialog"><header><h2></h2><button id="ferme">Fermer</button></header><div id="corps"></div></section>
+<noscript>Ce jeu a besoin de JavaScript et de WebGL 2.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
