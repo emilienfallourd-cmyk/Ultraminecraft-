@@ -32,7 +32,7 @@ La qualité d'image se choisit dans les réglages (Économe, Équilibré, Élev�
 
 - `js/` moteur, monde et règles ; `css/`, `index.html` interface ;
 - `data/`, `tex/`, `son/` données produites par `tools/` ;
-- `tools/` scripts Python qui fabriquent le relief, les textures, les plantes, les animaux et les sons.
+- `tools/` scripts Python qui fabriquent le relief, les textures, les plantes, les animaux et les sons (terminer par `python texte.py`, qui met les données en texte).
 
 ## Crédits et licences
 

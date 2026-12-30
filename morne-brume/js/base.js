@@ -107,9 +107,10 @@ export const rem = (s, a, b) => { if (!s.includes(a)) throw new Error('shader : 
 export const racine = new URL('..', import.meta.url).href;
 export const suivi = { total: 0, fait: 0, texte: '', rappel: null };
 const pas = () => { suivi.fait++; suivi.rappel?.(); };
-export async function binaire(f, zip = false) {
+export async function binaire(f) {
   suivi.total++; const r = await fetch(racine + f); if (!r.ok) throw new Error(f + ' : ' + r.status);
-  const b = zip ? await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer() : await r.arrayBuffer(); pas(); return b;
+  const t = atob(await r.text()), o = new Uint8Array(t.length); for (let i = 0; i < o.length; i++) o[i] = t.charCodeAt(i);
+  const b = await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); pas(); return b;
 }
 export async function json(f) { suivi.total++; const r = await fetch(racine + f); if (!r.ok) throw new Error(f); const j = await r.json(); pas(); return j; }
 export async function image(f, opt) { suivi.total++; const r = await fetch(racine + f); if (!r.ok) throw new Error(f + ' : ' + r.status); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...opt }); pas(); return b; }
@@ -129,7 +130,7 @@ export function paquet(b) { const n = new Uint32Array(b, 0, 1)[0], h = JSON.pars
 // ---------- l'île
 export const ile = { H: null, F: null, plan: null, route: null, lacs: null };
 export async function chargeIle() {
-  const [r, b, p] = await Promise.all([binaire('data/relief.bin', true), binaire('data/biomes.bin', true), json('data/plan.json')]);
+  const [r, b, p] = await Promise.all([binaire('data/relief.txt'), binaire('data/biomes.txt'), json('data/plan.json')]);
   const u = new Uint8Array(r), H = ile.H = new Float32Array(N * N), q = new Uint16Array(N * N), n2 = N * N; ile.plan = p; p.lakes[2].level = 72.35;
   for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { const d = u[i] << 8 | u[n2 + i]; q[i] = x ? q[i - 1] + d : (y ? q[i - N] + d : d); H[i] = q[i] / 65535 * 800 - 80; }
   const B = new Uint8Array(b), m = 1024, m2 = m * m, bio = new Uint8Array(m2 * 4), sec = new Uint8Array(m2);

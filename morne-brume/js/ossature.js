@@ -27,7 +27,7 @@ const SKV = s => { s.vertexShader = rem(s.vertexShader, '#include <common>', '#i
 export class Espece {
   constructor(id) { this.id = id; this.f = FICHES[id]; }
   async charge() {
-    const s = Q.dinoTex === 1 ? '1' : '', id = this.id, [b, c, n] = await Promise.all([binaire(`data/dino_${id}.bin`), texture(`tex/dino_${id}_c${s}.jpg`, { srgb: true, rep: false }), texture(`tex/dino_${id}_n${s}.jpg`, { rep: false })]);
+    const s = Q.dinoTex === 1 ? '1' : '', id = this.id, [b, c, n] = await Promise.all([binaire(`data/dino_${id}.txt`), texture(`tex/dino_${id}_c${s}.jpg`, { srgb: true, rep: false }), texture(`tex/dino_${id}_n${s}.jpg`, { rep: false })]);
     detail ||= texDetail(); const { h, o } = paquet(b), A = (T, i, k, m = h.verts) => new T(b.slice(o + h.off[i], o + h.off[i] + m * k * T.BYTES_PER_ELEMENT)); this.h = h;
     const p16 = A(Uint16Array, 0, 3), P = new Float32Array(h.verts * 3); for (let i = 0; i < h.verts * 3; i++) P[i] = h.lo[i % 3] + p16[i] / 65535 * (h.hi[i % 3] - h.lo[i % 3]);
     const at = { position: new THREE.BufferAttribute(P, 3), uv: new THREE.BufferAttribute(A(Uint16Array, 1, 2), 2, true), skinIndex: new THREE.BufferAttribute(A(Uint8Array, 2, 4), 4), skinWeight: new THREE.BufferAttribute(A(Uint8Array, 3, 4), 4, true), aAG: new THREE.BufferAttribute(A(Uint8Array, 4, 2), 2, true), normal: new THREE.BufferAttribute(A(Int8Array, 5, 3), 3, true) };
