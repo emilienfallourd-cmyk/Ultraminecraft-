@@ -97,6 +97,7 @@ export class Vegetation {
   sousbois(p) {
     const R = Q.plantes, pas = Q.tactile ? 2.3 : 1.95, M = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), s = new THREE.Vector3(), t = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), C = this.plantes.map(() => 0);
     const a = Math.floor((p.x - R) / pas), b = Math.ceil((p.x + R) / pas), c = Math.floor((p.z - R) / pas), d = Math.ceil((p.z + R) / pas);
+    for (const o of this.pots || []) { const S = this.plantes[o[4]]; if (!S.f || Math.hypot(o[0] - p.x, o[2] - p.z) > R) continue; M.compose(t.set(o[0], o[1], o[2]), q.setFromAxisAngle(Y, o[5]), s.setScalar(o[3])); const k = o[4]; S.f.setMatrixAt(C[k], M); S.b?.setMatrixAt(C[k], M); C[k]++; }
     for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) {
       const x = (i + hash2(i, j, 21)) * pas, z = (j + hash2(i, j, 22)) * pas, e = Math.hypot(x - p.x, z - p.z), r = hash2(i, j, 23); if (e > R || e > R * .5 && r > .60) continue;
       const F = biome(x, z, 0), H = biome(x, z, 2), P = biome(x, z, 3), bord = F > .06 && F < .55 ? .30 : 0; // la lisière reçoit la lumière : c'est là que c'est le plus serré

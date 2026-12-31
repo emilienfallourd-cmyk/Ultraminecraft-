@@ -186,6 +186,8 @@ def bake(name,TS=2048,out='..'):
         for s in (1,-1):
             ev,ef,en=sphere(np.zeros(3),1.,8); dd=np.array(dr)*[1,1,s];dd/=np.linalg.norm(dd); t1=np.cross([0,1,0],dd);t1/=np.linalg.norm(t1);t2=np.cross(dd,t1); a=np.arccos(np.clip(en@dd,-1,1))/np.pi*1.55; th=np.arctan2(en@t2,en@t1); a=np.minimum(a,1); eu=np.stack([(es*.5+es*.48*a*np.cos(th))/TS,(y0+es*.5-es*.48*a*np.sin(th))/TS],1); adds.append((ev*er+np.array(ec)*[1,1,s],ef,en,eu,np.full(len(ev),names.index(b)),1.,np.ones(len(ev))))
     nskin=len(V)
+    g=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])  # faces tournees vers l'exterieur, sinon on voit l'interieur du corps
+    if (g*n0[F].mean(1)).sum()<0: F=F[:,[0,2,1]]
     for (av,af,an,au,ab,ag,aa) in adds:
         F=np.vstack([F,af+len(V)]);V=np.vstack([V,av]);n0=np.vstack([n0,an]);uv=np.vstack([uv,au]);w=np.zeros((len(av),nb),np.float32);w[np.arange(len(av)),ab]=1;Wv=np.vstack([Wv,w]);gloss=np.r_[gloss,np.full(len(av),ag)];ao=np.r_[ao,aa]
     ix=np.argsort(-Wv,1)[:,:4];wg=np.take_along_axis(Wv,ix,1);wg/=wg.sum(1,keepdims=True);wq=np.round(wg*255).astype(int);wq[:,0]+=255-wq.sum(1)

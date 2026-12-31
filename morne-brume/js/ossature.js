@@ -109,7 +109,7 @@ export class Corps {
       if (u < duty) x = D * (.5 - u / duty); else { const s = (u - duty) / (1 - duty), e = s * s * (3 - 2 * s); x = D * (-.5 + e); lev = Math.sin(Math.PI * Math.min(s * 1.08, 1)) ** .9; tour = Math.sin(Math.PI * 2 * Math.min(s * 1.02, 1)); }
       x *= act * clamp(this.v / (f.marche * .5) + .0); const tr = (this.v < .06 ? act : 0); const leve = lev * f.leve * act * (1 + co * .9) * (p.av ? .85 : 1);
       // appui au sol réel
-      _a.set(p.sol.x + x + (p.av ? 1 : 0) * acc * h * .10, 0, p.sol.z * (1 + acc * .10)); let y = 0; if (!loin) { _b.copy(_a).applyMatrix4(g.matrixWorld); const hs = (this.sol ? this.sol(_b.x, _b.z) : haut(_b.x, _b.z)); _b.y = hs; _b.applyMatrix4(mI); J.y = dt ? amorti(J.y, clamp(_b.y, -h * .45, h * .45), 14, dt) : _b.y; y = J.y; }
+      _a.set(p.sol.x + x + (p.av ? 1 : 0) * acc * h * .10, 0, p.sol.z * (1 + acc * .10)); let y = 0; if (!loin) { _b.copy(_a).applyMatrix4(g.matrixWorld); const hs = (this.sol ? this.sol(_b.x, _b.z) : haut(_b.x, _b.z)); _b.y = hs; _b.applyMatrix4(mI); const c = clamp(_b.y, -h * .45, h * .45); J.y = J.init ? amorti(J.y, c, 14, dt) : c; J.init = dt > 0; y = J.y; }
       const sol = _c.set(_a.x, y + E.pied * 0 + leve + 0, _a.z); // point d'appui voulu (y=0 : sol)
       const roule = act * (u < duty ? smooth(.62, 1, u / duty) * -.55 : -.55 * (1 - smooth(0, .75, (u - duty) / (1 - duty))) + smooth(.6, 1, (u - duty) / (1 - duty)) * .12) * (p.av || f.quad ? .75 : 1) * clamp(this.v / f.marche, .3, 1.3); void tour; void tr;
       const ca = Math.cos(roule), sa = Math.sin(roule); const dcx = p.dc.x * ca - p.dc.y * sa, dcy = p.dc.x * sa + p.dc.y * ca; const ch = _d.set(sol.x + dcx - (acc * h * (p.av ? .02 : -.02)), sol.y + dcy * (1 - acc * .30) , sol.z + p.dc.z);
