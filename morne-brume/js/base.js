@@ -53,7 +53,7 @@ float ombreMonde(vec3 p){vec2 s=texture2D(uOmbreMonde,(p.xz+${DEMI}.)/${TAILLE}.
 // brume : extinction homogène + nappe basse, teintée par le ciel réel
 vec3 brumeAir(vec3 c,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 r=v/max(d,.001);float b=uBrume.z;float k=abs(r.y)<1e-3?1.:(1.-exp(-b*r.y*d))/(b*r.y*d);
  float od=d*uBrume.x+uBrume.y*exp(-b*max(uCam.y,0.))*d*k*(1.-exp(-d*.006));float t=exp(-od);float mu=max(dot(r,uVersSoleil),0.);
- vec3 f=cielFlou(r)*.86+uCouleurSoleil*(.012*pow(mu,6.)+.03*pow(mu,48.))*uJour;f*=mix(1.,.16+.84*(1.-exp(-d*.007)),uForet);return mix(f,c,vec3(pow(t,.92),t,pow(t,1.10)));}
+ vec3 f=textureLod(uEnvEq,eqUV(normalize(vec3(r.x,max(r.y,.05),r.z))),mix(4.4,1.,smoothstep(2500.,9000.,d))).rgb*.86+uCouleurSoleil*(.012*pow(mu,6.)+.03*pow(mu,48.))*uJour;f*=mix(1.,.16+.84*(1.-exp(-d*.007)),uForet);return mix(f,c,vec3(pow(t,.92),t,pow(t,1.10)));}
 // flaques : l'eau se retire vers les creux ; x = eau libre, y = auréole mouillée
 vec2 flaque(vec2 p,float creux,float w){float a=texture2D(uBruit,p*.043).r*.55+texture2D(uBruit,p*.137+.37).r*.33+texture2D(uBruit,p*.61+.7).g*.12+creux;float s=mix(.93,.475,sqrt(clamp(w,0.,1.)));return vec2(smoothstep(s,s+.022,a),smoothstep(s-.13,s+.01,a));}
 vec2 rides(vec2 p,float d){vec2 g=vec2(texture2D(uBruit,p*.9+uTemps*.03).r-.5,texture2D(uBruit,p*.9-uTemps*.027+.5).r-.5)*.012;if(uPluie>.03&&d<34.)for(int k=0;k<2;k++){vec2 c=p*(3.1+float(k)*1.7),i=floor(c),o=h22(i+float(k)*37.);float a=fract(uTemps*(1.1+o.y*.5)+o.x);vec2 r=fract(c)-.5-(o-.5)*.45;float l=length(r);g+=normalize(r+1e-4)*sin((l-a*.45)*46.)*exp(-abs(l-a*.45)*26.)*(1.-a)*.16*uPluie*smoothstep(34.,14.,d);}return g;}
@@ -98,6 +98,7 @@ C.fog_fragment = '#ifdef USE_FOG\n gl_FragColor.rgb=brumeAir(gl_FragColor.rgb,vM
 }
 /** Adapte un matériau three : uniformes partagés, brume, et modifications ciblées */
 export function mat(m, cle = '', modif = null, defs = null) {
+  if (m.alphaToCoverage) { m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = m.blendDstAlpha = THREE.OneFactor; } // l'alpha de l'image sert aux flaques : les bords de feuilles ne doivent pas le baisser
   m.fog = true;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, G); if (m.userData.u) Object.assign(s.uniforms, m.userData.u);

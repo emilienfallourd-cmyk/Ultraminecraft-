@@ -58,7 +58,7 @@ export class Ciel {
           float ml=dot(d,uLune);if(ml>.9999){vec3 t1=normalize(cross(uLune,vec3(0.,1.,.01))),t2=cross(t1,uLune);vec2 k=vec2(dot(d,t1),dot(d,t2))/.0072;float rr=dot(k,k);if(rr<1.){vec3 n=t1*k.x+t2*k.y-uLune*sqrt(1.-rr);float cr=texture2D(uBruit,k*.16+.3).r*.6+texture2D(uBruit,k*.4+.1).g*.4;c+=T*vec3(.42,.42,.40)*(.35+cr)*smoothstep(1.,.93,rr)*(.3+uNuit)*.8;}}
           c+=uNuit*vec3(.02,.023,.028)*pow(max(ml,0.),900.)*T;
           if(uFl.w>0.){float k=max(dot(d,uFl.xyz),0.);c+=vec3(.62,.72,1.)*uFl.w*(.035+.16*pow(k,5.)+.55*pow(k,40.))*(.15+.85*(1.-T))*(.45+1.4*texture2D(uBruit,vec2(atan(d.z,d.x)*.35,d.y*.9)).r);}
-          float b=smoothstep(.02,.0,d.y);gl_FragColor=vec4(mix(c,cielFlou(d),b*.85),1.);}` }));
+          float b=smoothstep(.02,.0,d.y);c=mix(c,cielFlou(d),b*.85);{float q=max(uBrume.x-.00045,0.)*min(95./max(d.y,.004),2600.);if(q>0.)c=mix(textureLod(uEnvEq,eqUV(normalize(vec3(d.x,max(d.y,.05),d.z))),4.4).rgb*.86,c,exp(-q));}gl_FragColor=vec4(c,1.);}` }));
     this.dome.frustumCulled = false; this.dome.renderOrder = 900; scene.add(this.dome);
     this.fOmbre = new Passe(/* glsl */`precision highp float;varying vec2 vUv;${COMMUN}
       void main(){vec2 p=vUv*${TAILLE}.-${DEMI}.;float h=relief(p);vec3 l=uVersSoleil;float el=max(l.y,.02);vec2 dir=l.xz/max(length(l.xz),1e-4);float pe=el/max(length(l.xz),1e-4);float a=1.,b=1.;float t=6.;
