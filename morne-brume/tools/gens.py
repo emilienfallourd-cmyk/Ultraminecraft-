@@ -79,14 +79,14 @@ def tete(sc, g):
     sc.chain([(-.008, 1.602, .0545 * w), (.014, 1.569, .0455 * w * j), (.052, 1.551, .0275 * j), (.078, 1.546, .008)], [.0155, .0155 * j, .0150 * j, .0165], 'tete', k=.034); sc.ell((.084, 1.549, 0), (.0145 * mn, .0140 * mn, .0165 * j), 'tete', k=.018); sc.ell((.036, 1.580, .024), (.036, .028, .028), 'tete', k=.03)
     sc.ell((.061, 1.622, .0455 * w), (.021, .013, .019), 'tete', k=.026); sc.ell((.050, 1.594, .0385 * w), (.024 + .008 * jo, .022 + .010 * jo, .014 + .013 * jo), 'tete', k=.026); sc.ell((.080, 1.586, 0), (.0225, .024, .030), 'tete', k=.022)
     sc.chain([(.0915, 1.6640, .010), (.0885, 1.6685, .028), (.0720, 1.6660, .048 * w), (.050, 1.654, .062 * w)], [.0080 * G('arcade', 1.), .0084 * G('arcade', 1.), .0078 * G('arcade', 1.), .0065], 'tete', k=.018); sc.ell((.082, 1.700, 0), (.018, .030, .045), 'tete', k=.03)
-    sc.ell((.1020, 1.6460, .0330), (.0165, .0135, .0190), 'tete', k=.014, op=SUB); sc.ell((.0790, 1.6470, .0315), (.01400, .01400, .01400), 'tete', k=.006); y = 1.6464; sc.ell((.0945, y, .0325), (.0130, .0044 * G('yeux', 1.), .0127), 'tete', k=.0022, op=SUB, tag=2); sc.ell((.0790, 1.6470, .0315), (.01245, .01245, .01245), 'tete', k=.001, op=SUB, tag=2)
+    sc.ell((.1020, 1.6460, .0330), (.0165, .0135, .0190), 'tete', k=.014, op=SUB); sc.ell((.0790, 1.6470, .0315), (.01400, .01400, .01400), 'tete', k=.006); y = 1.6459; sc.ell((.0945, y, .0325), (.0130, .0038 * G('yeux', 1.), .0127), 'tete', k=.0022, op=SUB, tag=2); sc.ell((.0790, 1.6470, .0315), (.01245, .01245, .01245), 'tete', k=.001, op=SUB, tag=2)
     sc.chain([(.0915, 1.6545, .0165), (.0925, 1.6570, .0300), (.0850, 1.6540, .0445)], [.0024, .0030, .0022], 'tete', k=.004)
     sc.chain([(.0905, 1.6640, 0), (.0985, 1.6480, 0), (.1090 + .004 * (nz - 1), 1.6270, 0), (.1165 * (1 + .03 * (nz - 1)), 1.6120, 0)], [.0076, .0068, .0078 * nz, .0098 * nz], 'tete', k=.011); sc.ell((.1030, 1.6085, .0115 * nz), (.0105, .0078, .0064 * nz), 'tete', k=.0065); sc.ell((.1085, 1.6015, .0062 * nz), (.0058, .0040, .0032 * nz), 'tete', k=.003, op=SUB, tag=2); sc.ell((.104, 1.5985, 0), (.007, .010, .0035), 'tete', k=.008)
     sc.chain([(.1035, 1.5842, 0), (.1020, 1.5850, .0055), (.0965, 1.5835, .0140), (.0850, 1.5795, .0250)], [.0044 * lv, .0050 * lv, .0042 * lv, .0018], 'tete', k=.0045, tag=1); sc.chain([(.1020, 1.5738, 0), (.0965, 1.5738, .0110), (.0850, 1.5782, .0238)], [.0060 * lv, .0052 * lv, .0018], 'tete', k=.0045, tag=1)
     sc.ell((.096, 1.57905, 0), (.024, .0010, .0236), 'tete', k=.0022, op=SUB, tag=2); sc.ell((.1015, 1.5625, 0), (.0075, .0046, .012), 'tete', k=.012, op=SUB)
-    if ag > .2: sc.chain([(.0985, 1.6050, .0215), (.0880, 1.5930, .0300), (.0780, 1.5800, .0345)], [.0022 * ag, .0024 * ag, .0008], 'tete', k=.011, op=SUB); [sc.chain([(.0985 - .0025 * i, 1.690 + .0095 * i, .004), (.0940 - .003 * i, 1.6915 + .0095 * i, .030)], [.0014 * ag, .0006], 'tete', k=.004, op=SUB) for i in range(3)]; sc.ell((.088, 1.634, .030), (.010, .0050 * ag, .012), 'tete', k=.006)
+    if ag > .2: sc.chain([(.0985, 1.6050, .0215), (.0880, 1.5930, .0300), (.0780, 1.5800, .0345)], [.0022 * ag, .0024 * ag, .0008], 'tete', k=.011, op=SUB); [sc.chain([(.0985 - .0025 * i, 1.690 + .0095 * i, .004), (.0940 - .003 * i, 1.6915 + .0095 * i, .030)], [.0014 * ag, .0006], 'tete', k=.004, op=SUB) for i in range(3)]; sc.ell((.088, 1.634, .030), (.009, .0030 * ag, .012), 'tete', k=.008)
     sc.ell((-.010, 1.6330, .0785 * w), (.0165, .0305, .0062), 'tete', k=.007, rot=(-12, 22, 4)); sc.ell((-.004, 1.6350, .0850 * w), (.0088, .0185, .0052), 'tete', k=.004, op=SUB, rot=(-12, 22, 4)); sc.ell((.001, 1.6060, .0755 * w), (.0075, .0088, .0045), 'tete', k=.005); sc.ell((.0045, 1.6300, .0800 * w), (.0040, .0075, .0035), 'tete', k=.004)
-    c = G('cou', 1.); sc.chain([(-.030, 1.605, 0), (-.026, 1.540, 0), (-.016, 1.468, 0)], [.050 * c, .0505 * c, .062 * c], 'cou', k=.03); sc.chain([(-.018, 1.598, .044 * c), (.006, 1.540, .034 * c), (.030, 1.468, .014)], [.010, .0105, .010], 'cou', k=.018); sc.ell((.030, 1.533, 0), (.012, .014, .009), 'cou', k=.014)
+    c = G('cou', 1.); sc.chain([(-.030, 1.605, 0), (-.026, 1.540, 0), (-.016, 1.468, 0), (-.010, 1.405, 0)], [.050 * c, .0500 * c, .057 * c, .070 * c], 'cou', k=.03); sc.chain([(-.018, 1.598, .044 * c), (.006, 1.540, .034 * c), (.030, 1.468, .014)], [.010, .0105, .010], 'cou', k=.018); sc.ell((.030, 1.533, 0), (.012, .014, .009), 'cou', k=.014); sc.ell((.046, 1.452, 0), (.014, .012, .011), 'cou', k=.014, op=SUB)
 
 
 def mains(sc, k=1.):
@@ -99,21 +99,21 @@ def mains(sc, k=1.):
 
 def corps(sc, g, bras=1., jambes=True, torse=False):
     """peau visible : bras, mains, jambes"""
-    m = g.get('muscle', 1.); sc.chain([(-.005, 1.415, .185), (-.010, 1.33, .243), (-.013, 1.25, .298), (-.015, 1.195, .335)], [.050 * m, .047 * m, .042 * m, .037 * m], 'brasG', k=.03); sc.ell((-.012, 1.30, .262), (.044 * m, .062, .040 * m), 'brasG', k=.03, rot=(0, 0, -34)); sc.chain([(-.015, 1.195, .335), (-.004, 1.140, .374), (.008, 1.065, .427), (.015, 1.005, .470)], [.037 * m, .0405 * m, .031 * m, .0235 * m], 'avantG', k=.02); sc.ell((-.034, 1.193, .338), (.014, .018, .014), 'avantG', k=.016); mains(sc, g.get('mains', 1.))
+    m = g.get('muscle', 1.); sc.chain([(-.007, 1.385, .197), (-.010, 1.33, .243), (-.013, 1.25, .298), (-.015, 1.195, .335)], [.038 * m, .047 * m, .042 * m, .037 * m], 'brasG', k=.03); sc.ell((-.012, 1.30, .262), (.044 * m, .062, .040 * m), 'brasG', k=.03, rot=(0, 0, -34)); sc.chain([(-.015, 1.195, .335), (-.004, 1.140, .374), (.008, 1.065, .427), (.015, 1.005, .470)], [.037 * m, .0405 * m, .031 * m, .0235 * m], 'avantG', k=.02); sc.ell((-.034, 1.193, .338), (.014, .018, .014), 'avantG', k=.016); mains(sc, g.get('mains', 1.))
     if jambes: sc.chain([(0, .90, .092), (.006, .72, .100), (.005, .53, .107)], [.088, .073, .054], 'cuisseG', k=.03); sc.chain([(.005, .53, .107), (.008, .49, .108), (-.010, .40, .110), (-.020, .25, .111), (-.015, .10, .112)], [.053, .050, .050, .040, .031], 'tibiaG', k=.02); sc.ell((-.030, .365, .110), (.034, .080, .040), 'tibiaG', k=.03); sc.ell((.034, .490, .108), (.020, .028, .026), 'tibiaG', k=.02)
 
 
 def tronc(sc, g, e=0., bas=.93, k=.05):
     v = g.get('ventre', 0.); ep = g.get('epaules', 1.); h = g.get('hanches', 1.); f = g.get('fem', 0.)
-    sc.chain([(-.004, bas, 0), (-.002, 1.00, 0), (.002, 1.08, 0), (0, 1.18, 0), (-.004, 1.29, 0), (-.010, 1.385, 0), (-.014, 1.408, 0)], [(.158 + .020 * f) * h + e, (.150 + .012 * f) * h + e + .012 * v, .140 - .014 * f + e + .022 * v, .146 - .010 * f + e + .014 * v, .160 - .010 * f + e, .158 * ep + e, .086 + e], 'torse', k=k, fl=(1, 0, 0), f=.70)
-    sc.chain([(-.014, 1.428, .050), (-.012, 1.414, .120), (-.006, 1.398, .176 * ep)], [.046 + e, .047 + e, .047 + e], 'torse', k=.05); sc.ell((-.055, 1.33, .075), (.055 + e, .085, .070), 'torse', k=.05)
+    sc.chain([(-.004, bas, 0), (-.002, 1.00, 0), (.002, 1.08, 0), (0, 1.18, 0), (-.004, 1.29, 0), (-.010, 1.352, 0), (-.014, 1.378, 0)], [(.158 + .020 * f) * h + e, (.150 + .012 * f) * h + e + .012 * v, .140 - .014 * f + e + .022 * v, .146 - .010 * f + e + .014 * v, .158 - .010 * f + e, .146 * ep + e, .074 + e], 'torse', k=k * .8, fl=(1, 0, 0), f=.70)
+    sc.chain([(-.018, 1.424, .046), (-.014, 1.408, .112), (-.006, 1.390, .170 * ep)], [.036 + e, .037 + e, .043 + e], 'torse', k=.028); sc.ell((-.055, 1.33, .075), (.055 + e, .085, .070), 'torse', k=.05)
     if v: sc.ell((.050 + .030 * v, 1.085, 0), (.085 + .045 * v + e, .115, .115 + .02 * v + e), 'dos', k=.08)
     if f: sc.ell((.072, 1.285, .062), (.052 * f + e, .058, .056), 'torse', k=.045); sc.ell((.066, 1.290, 0), (.040 + e, .050, .05), 'torse', k=.04)
     else: sc.ell((.055, 1.315, .068), (.050 + e, .055, .070), 'torse', k=.05)
 
 
 def manche(sc, L=.45, r=.062, ev=1.12, e=0.):
-    P = [V((-.005, 1.408, .180)), V((-.015, 1.195, .335)), V((.015, 1.005, .470))]; t = L * 2; q = P[0] + (P[1] - P[0]) * min(t, 1) if t <= 1 else P[1] + (P[2] - P[1]) * (t - 1)
+    P = [V((-.005, 1.398, .176)), V((-.015, 1.195, .335)), V((.015, 1.005, .470))]; t = L * 2; q = P[0] + (P[1] - P[0]) * min(t, 1) if t <= 1 else P[1] + (P[2] - P[1]) * (t - 1)
     if t <= 1: sc.chain([P[0], (P[0] + q) / 2, q, q + (P[1] - P[0]) * .16], [r + e, r * (1 + ev) / 2 + e, r * ev + e, r * ev + e], 'brasG', k=.045)
     else: d = (P[2] - P[1]); sc.chain([P[0], (P[0] + P[1]) / 2, P[1], q, q + d * .14], [r + e, r * .96 + e, r * .88 + e, r * .78 * ev + e, r * .78 * ev + e], 'avantG', k=.04)
     d = (P[1] - P[0]) if t <= 1 else (P[2] - P[1]); return q, d / np.linalg.norm(d)
@@ -123,9 +123,9 @@ def plis_(ax, a=.0042, f=1., gr=0):
     """plis de vetement : bruit etire, plus fort aux articulations"""
     def F(v):
         X = v * V([9., 21., 9.]) * f + gr; w = fbm(X + .7 * fbm(v * 6 + gr, 1., 2, gr)[:, None], 1., 3, 40 + gr); w = 1 - abs(w) * 2.4; w = np.sign(w) * abs(w) ** 1.3
-        lieu = np.zeros(len(v)) + .35
+        lieu = np.zeros(len(v)) + .55
         for c, r in ax: lieu = np.maximum(lieu, np.exp(-(((v - V(c)) * (1, 1, 1)) ** 2).sum(1) / r ** 2)); c2 = V(c) * (1, 1, -1); lieu = np.maximum(lieu, np.exp(-((v - c2) ** 2).sum(1) / r ** 2))
-        return a * w * lieu
+        y = v[:, 1]; return a * w * lieu + (.0075 * np.exp(-((y - 1.035) / .030) ** 2) * (abs(v[:, 2]) < .24) if gr != 3 else 0)
     return F
 
 
@@ -228,7 +228,7 @@ def fait(nom, FIN=1.):
     g = GENS[nom]; T = []; hT = .0021 if FIN >= 1 else .0032; peau = lin(g['peau']); lev = lin(g['levre']); poil = lin(g['poil']); haut = g['haut']; st = haut[0]
     def met(m, mat, col=None, rig=None): m['mat'] = mat; m['rig'] = rig; m['c'] = np.tile(lin(col), (len(m['v']), 1)) if col is not None else m['c']; m['a'] = None; T.append(m); return m
     # visage, cou
-    sc = sc_(); tete(sc, g['tete']); H = maille(sc, hT, int(15000 * FIN), lo=(-.13, 1.44, 0), hi=(.14, 1.79, .11)); coupe(H, (0, 1.450, 0), (0, -1, 0)); v = H['v']; c = np.tile(peau, (len(v), 1)); x, y, z = v.T; az = abs(z)
+    sc = sc_(); tete(sc, g['tete']); H = maille(sc, hT, int(15000 * FIN), lo=(-.13, 1.39, 0), hi=(.14, 1.79, .11)); coupe(H, (0, 1.405, 0), (0, -1, 0)); v = H['v']; c = np.tile(peau, (len(v), 1)); x, y, z = v.T; az = abs(z)
     def vers(col, k): nonlocal c; k = np.clip(k, 0, 1)[:, None]; c = c * (1 - k) + col * k
     rouge = peau * V([1.10, .84, .80]); gau = lambda cx, cy, cz, r: np.exp(-(((x - cx) ** 2 + (y - cy) ** 2 + (az - cz) ** 2) / r ** 2)); vers(rouge, .55 * gau(.070, 1.612, .046, .022) + .6 * gau(.112, 1.610, .004, .016) + .5 * gau(-.004, 1.633, .082, .024)); vers(peau * .72, .55 * gau(.085, 1.640, .031, .013) * (y < 1.642)); vers(peau * .82, .35 * (fbm(v * 60, 1., 3, 5) > .25) * (g['tete'].get('age', 0) + .15)); vers(peau * 1.10, .5 * gau(.100, 1.700, .0, .045))
     lv = g['tete'].get('levres', 1.); L = np.clip(1 - (((y - 1.5792) / (.0092 * lv)) ** 2 + (az / .0262) ** 2), 0, 1) ** .45 * (x > .075); vers(lev, L * .92); vers(V([.20, .06, .05]), ((abs(y - 1.57905) < .0016) & (az < .0225) & (x > .060) & (x < .1005)) * .75); vers(V([.10, .05, .04]), gau(.1075, 1.6005, .0062, .0045) * .8)
@@ -261,7 +261,7 @@ def fait(nom, FIN=1.):
     else:
         L, R, ev = dict(chemise=(.31, .057, 1.12), polo=(.29, .057, 1.06), tshirt=(.27, .053, 1.04), veste=(.93, .059, 1.04))[st]; s = sc_(); tronc(s, C, e + (.012 if st == 'veste' else 0), .93); q, d = manche(s, L, R, ev, .004 if C.get('fem') else .006); hx = .945 if st in ('chemise', 'polo') else .93 if st == 'tshirt' else .86
         if st == 'veste': s.chain([(0, .95, 0), (0, .84, 0)], [.182, .192], 'bassin', k=.05, fl=(1, 0, 0), f=.74); s.chain([(.135, 1.47, 0), (.150, 1.36, 0), (.160, 1.24, 0)], [.075, .052, .018], 'torse', k=.006, op=SUB)
-        m = maille(s, .0052 if FIN >= 1 else .008, int(11000 * FIN), plis=plis_(pl, .0050 if st != 'veste' else .0056, gr=sum(map(ord, nom)) % 17)); coupe(m, q, d, ou=lambda v: v[:, 2] > .19 if L < .6 else v[:, 2] > .30); coupe(m, q * (1, 1, -1), d * (1, 1, -1), ou=lambda v: v[:, 2] < -.19 if L < .6 else v[:, 2] < -.30); coupe(m, (0, hx, 0), (0, -1, 0), ou=lambda v: abs(v[:, 2]) < .30); coupe(m, 0, encolure(.070, .068, .0 if st != 'tshirt' else .010)); garde(met(m, k_, haut[1]))
+        m = maille(s, .0052 if FIN >= 1 else .008, int(11000 * FIN), plis=plis_(pl, .0078 if st != 'veste' else .0072, gr=sum(map(ord, nom)) % 17)); coupe(m, q, d, ou=lambda v: v[:, 2] > .19 if L < .6 else v[:, 2] > .30); coupe(m, q * (1, 1, -1), d * (1, 1, -1), ou=lambda v: v[:, 2] < -.19 if L < .6 else v[:, 2] < -.30); coupe(m, (0, hx, 0), (0, -1, 0), ou=lambda v: abs(v[:, 2]) < .30); coupe(m, 0, encolure(*((.070, .068, .010) if st == 'tshirt' else (.082, .077, .006)))); garde(met(m, k_, haut[1]))
         P, Q = m['P'], m['Q']
         def surf(y, z, av=1, d=.003):
             a, b = 0., .35 * av
@@ -271,10 +271,16 @@ def fait(nom, FIN=1.):
         if st in ('chemise', 'polo', 'veste'):
             if True:
                 for s_ in (1, -1):
-                    B = []; F = []; n_ = 14
+                    B = []; F = []; n_ = 22
                     for i in range(n_ + 1):
-                        a = lerp_(.10, math.pi, i / n_); r0 = V((-.012 + math.cos(a) * .080, 1.468 - .020 * math.cos(a), math.sin(a) * .074 * s_)); h_ = .036; o_ = V((math.cos(a), 0, math.sin(a) * s_)); av_ = max(0, math.cos(a)); B += [r0, r0 + V((0, h_ * (1 - .35 * av_), 0)) + o_ * .004, r0 + V((0, h_ * (1 - .35 * av_) - .003, 0)) + o_ * .010, r0 + o_ * (.022 + .020 * av_) + V((0, -.012 - .020 * av_, 0))]
-                        if i: k = (i - 1) * 4; F += [[k + j, k + j + 1, k + j + 5] for j in range(3)] + [[k + j, k + j + 5, k + j + 4] for j in range(3)]
+                        a = lerp_(.10, math.pi, i / n_); r0 = V((-.012 + math.cos(a) * .078, 1.470 - .024 * math.cos(a), math.sin(a) * .073 * s_)); h_ = .034; o_ = V((math.cos(a), 0, math.sin(a) * s_)); av_ = max(0, math.cos(a)); 
+                        def hors(p):
+                            for _ in range(40):
+                                if S.fieldv(P, Q, p[None].astype(float))[0][0] > .0095: break
+                                p = p + V((0, .0022, 0)) + o_ * .0006
+                            return p
+                        B += [r0, r0 + V((0, h_ * (1 - .35 * av_), 0)) + o_ * .004, r0 + V((0, h_ * (1 - .35 * av_) - .003, 0)) + o_ * .010, hors(r0 + o_ * (.018 + .008 * av_) + V((0, .010 - .010 * av_, 0))), hors(r0 + o_ * (.028 + .020 * av_) + V((0, -.014 - .024 * av_, 0)))]
+                        if i: k = (i - 1) * 5; F += [[k + j, k + j + 1, k + j + 6] for j in range(4)] + [[k + j, k + j + 6, k + j + 5] for j in range(4)]
                     T.append(objet_(V(B), V(F) if s_ > 0 else V(F)[:, ::-1], haut[2], 'tissu', None))
             Y = np.linspace(1.425 if st != 'veste' else 1.24, hx + .012, 16); T.append(sangle([surf(y, .004, d=.0024) for y in Y], .030, haut[1], 'tissu', None))
             for y in np.linspace(1.40 if st != 'veste' else 1.20, hx + .06, 6 if st == 'chemise' else 3): p = surf(y, .004, d=.0052); a_, f__ = rev([(.0001, .0014), (.0045, .0014), (.0055, 0), (.0001, 0)], 12); N_ = V(p[3:]); u = np.cross(N_, (0, 1, 0)); u /= np.linalg.norm(u); w_ = np.cross(N_, u); T.append(objet_(V(p[:3]) + a_[:, [0]] * u + a_[:, [2]] * w_ + a_[:, [1]] * N_, f__, 0xf2ead8 if st != 'veste' else 0x6b4a30, 'plastique', None))
@@ -285,14 +291,14 @@ def fait(nom, FIN=1.):
             s = sc_(); tronc(s, C, .004, .95); m = maille(s, .006, 3000, plis=plis_(pl, .003)); coupe(m, (0, 1.10, 0), (0, -1, 0)); coupe(m, 0, encolure()); met(m, 'tissu', haut[2]); st = 'veste'
         if g.get('badge'): p = surf(1.352, -.075, d=.006); T.append(boite(p[:3], (.004, .020, .058), 0xd9a441, 'poli', 'torse', ry=.30)); T.append(boite(V(p[:3]) + V((.0014, 0, 0)), (.004, .014, .050), 0x2c5a4b, 'plastique', 'torse', ry=.30))
         if g.get('gilet'):
-            s = sc_(); tronc(s, C, .021, .95); m = maille(s, .0055, int(6000 * FIN), plis=plis_(pl, .0045, gr=5)); coupe(m, (0, .965, 0), (0, -1, 0)); coupe(m, 0, encolure(.085, .085, .02)); [coupe(m, (0, 1.38, .158 * a), (0, .25, a)) for a in (1, -1)]; x, z = m['v'][:, 0], m['v'][:, 2]; m['garde'] = ~((x > 0) & (abs(z) < .040 + .05 * np.clip((m['v'][:, 1] - 1.25) / .2, 0, 1))); f = m['f'][m['garde'][m['f']].all(1)]; u, inv = np.unique(f, return_inverse=True); m.update(v=m['v'][u], n=m['n'][u], t=m['t'][u], f=inv.reshape(-1, 3)); garde(met(m, 'tissu', g['gilet'])); P, Q = m['P'], m['Q']
+            s = sc_(); tronc(s, C, .021, .95); m = maille(s, .0055, int(6000 * FIN), plis=plis_(pl, .0045, gr=5)); coupe(m, (0, .965, 0), (0, -1, 0)); coupe(m, 0, encolure(.085, .085, .02)); [coupe(m, (0, 1.38, .158 * a), (0, .25, a)) for a in (1, -1)]; coupe(m, 0, lambda v: np.where(v[:, 0] > 0, .040 + .05 * np.clip((v[:, 1] - 1.25) / .2, 0, 1) - abs(v[:, 2]), -1.)); garde(met(m, 'tissu', g['gilet'])); P, Q = m['P'], m['Q']
             for s_ in (1, -1):
                 for y0, h_, l_ in ((1.09, .085, .080), (1.27, .062, .062)): T.append(sangle([surf(y, .098 * s_, d=.007) for y in np.linspace(y0, y0 - h_, 6)], l_, g['gilet'], 'tissu', None)); T.append(sangle([surf(y, .098 * s_, d=.0095) for y in np.linspace(y0 + .006, y0 - .018, 4)], l_ + .006, g['gilet'], 'tissu', None))
         if g.get('appareil'):
             A = [surf(y, z, d=.012) for y, z in ((1.44, .060), (1.36, .056), (1.27, .048), (1.18, .036))]; [T.append(sangle([(a[0], a[1], a[2] * s_, a[3], a[4], a[5] * s_) for a in A], .024, 0x3a2f28, 'cuir', None)) for s_ in (1, -1)]; o = V(surf(1.165, 0, d=.034)[:3]); T += [boite(o, (.040, .078, .128), 0x1c1e1f, 'plastique', 'torse'), boite(o + V((0, .046, 0)), (.034, .022, .048), 0x1c1e1f, 'plastique', 'torse'), boite(o + V((.001, .020, 0)), (.041, .012, .126), 0xb9bcba, 'poli', 'torse')]; v, f = rev([(.001, 0), (.030, 0), (.031, .03), (.028, .034), (.030, .036), (.030, .058), (.026, .060), (.024, .054), (.001, .050)], 26); T.append(objet_(o + V((.018, -.004, 0)) + np.stack([v[:, 1], v[:, 0], v[:, 2]], 1), f[:, ::-1], 0x202224, 'plastique', 'torse'))
     if g.get('bas'):
         b = g['bas']; s = sc_(); h_ = C.get('hanches', 1.); f_ = C.get('fem', 0); vt = C.get('ventre', 0); s.chain([(0, 1.03 - .02 * vt, 0), (-.004, .97, 0), (-.006, .90, 0)], [(.150 + .008 * f_) * h_ + .010 * vt, (.164 + .018 * f_) * h_ + .008 * vt, .150 * h_], 'bassin', k=.05, fl=(1, 0, 0), f=.74); s.ell((-.055, .925, .062), (.068, .080, .074), 'bassin', k=.05); vt and s.ell((.045, 1.02, 0), (.08 + .025 * vt, .07, .12), 'bassin', k=.06); lg = b[0] == 'pantalon'
-        s.chain([(0, .905, .088), (.004, .75, .099), (.005, .62, .104), (.004, .50, .108)] + ([(-.004, .36, .111), (-.010, .20, .112), (-.008, .06, .112), (-.008, .02, .112)] if lg else [(.0, .46, .108)]), [.093, .086, .078, .070, .066, .064, .068, .068] if lg else [.090, .085, .081, .080, .081], 'cuisseG', k=.035); m = maille(s, .0056 if FIN >= 1 else .008, int(9000 * FIN), plis=plis_([((.02, .50, .108), .11), ((.0, .10, .112), .10), ((.03, .90, .05), .10)], .0058, gr=3)); coupe(m, (0, .032 if lg else .545, 0), (0, -1, 0)); coupe(m, (0, 1.015, 0), (0, 1, 0)); garde(met(m, 'tissu', b[1])); P, Q = m['P'], m['Q']
+        s.chain([(0, .905, .088), (.004, .75, .099), (.005, .62, .104), (.004, .50, .108)] + ([(-.004, .36, .111), (-.010, .20, .112), (-.008, .06, .112), (-.008, .02, .112)] if lg else [(.0, .46, .108)]), [.093, .086, .078, .070, .066, .064, .068, .068] if lg else [.090, .085, .081, .080, .081], 'cuisseG', k=.035); m = maille(s, .0056 if FIN >= 1 else .008, int(9000 * FIN), plis=plis_([((.02, .50, .108), .11), ((.0, .10, .112), .10), ((.03, .90, .05), .10)], .0072, gr=3)); coupe(m, (0, .032 if lg else .545, 0), (0, -1, 0)); coupe(m, (0, 1.015, 0), (0, 1, 0)); garde(met(m, 'tissu', b[1])); P, Q = m['P'], m['Q']
         if st != 'veste':
             r_ = []; 
             for a in np.linspace(0, 6.283, 41):
@@ -303,7 +309,7 @@ def fait(nom, FIN=1.):
     # chaussures, chaussettes
     s = sc_(); s.chain([(-.030, .125, .112), (-.028, .080, .112), (-.036, .045, .112)], [.042, .040, .036], 'piedG', k=.02); s.chain([(-.050, .042, .112), (.020, .046, .114), (.095, .036, .120), (.150, .032, .124)], [.036, .042, .043, .031], 'piedG', k=.02, fl=(0, 1, 0), f=.86); s.ell((.045, .066, .114), (.060, .030, .034), 'piedG', k=.02); m = maille(s, .0042, int(4200 * FIN), plis=lambda v: .0012 * np.sin(v[:, 0] * 260) * np.exp(-((v[:, 0] - .085) / .03) ** 2)); coupe(m, (0, .012, 0), (0, -1, 0)); coupe(m, (0, .118 if not court else .112, 0), (0, 1, 0)); met(m, 'cuir', g['souliers'])
     s = sc_(); s.chain([(-.058, .012, .112), (.020, .012, .114), (.095, .012, .120), (.152, .012, .124)], [.034, .034, .041, .031], 'piedG', k=.02, fl=(0, 1, 0), f=.36); m = maille(s, .0040, 1500); coupe(m, (0, .001, 0), (0, -1, 0)); met(m, 'plastique', 0x2a2420)
-    if g.get('chaussettes'): s = sc_(); s.chain([(-.026, .10, .112), (-.022, .19, .112), (-.022, .22, .112)], [.040, .044, .048], 'tibiaG', k=.02); m = maille(s, .004, 1800, plis=lambda v: .0016 * np.sin(v[:, 1] * 420)); coupe(m, (0, .205, 0), (0, 1, 0)); met(m, 'tissu', g['chaussettes'])
+    if g.get('chaussettes'): s = sc_(); s.chain([(-.026, .10, .112), (-.022, .19, .112), (-.022, .22, .112)], [.040, .044, .048], 'tibiaG', k=.02); m = maille(s, .004, 1800, plis=lambda v: .0007 * np.sin(v[:, 1] * 420)); coupe(m, (0, .205, 0), (0, 1, 0)); met(m, 'tissu', g['chaussettes'])
     if g.get('chapeau'): T += chapeau(*g['chapeau'], g['tete'].get('large', 1.))
     if g.get('lunettes'): T += lunettes(*g['lunettes'], g['tete'].get('large', 1.))
     if g.get('collier'): P, Q = T[[i for i, t in enumerate(T) if t['mat'].startswith('tissu')][0]]['P'], None; [T.append((lambda v, f: objet_(v * .0062 + V((.052 + .050 * math.cos(a * .9) - .02, 1.452 - .050 * math.cos(a * .9), math.sin(a) * .066)), f, 0xc4623a if i % 2 else 0xe9d2a4, 'plastique', 'torse'))(*rev([(.001, -1), (.7, -.7), (1, 0), (.7, .7), (.001, 1)], 8))) for i, a in enumerate(np.linspace(-1.5, 1.5, 23))]

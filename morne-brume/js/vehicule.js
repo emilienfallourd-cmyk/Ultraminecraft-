@@ -53,5 +53,5 @@ export class Vehicule {
     this.y = force ? m : amorti(this.y, m, 13, dt); this.g.position.set(this.pos.x, this.y, this.pos.z); this.g.rotation.set(-this.roul, this.cap, this.tang, 'YZX'); const acc = (this.v - V_) / Math.max(dt, .001); this.ac = amorti(this.ac || 0, clamp(acc, -9, 6), 5, dt); this.ll = amorti(this.ll || 0, clamp(this.lat, -7, 7), 5, dt); this.corps.rotation.set(this.ll * .011, 0, this.ac * .0055 + this.sy * .4); this.corps.position.y = this.sy; this.rot -= this.v * dt / this.ray; for (const w of this.roues) { w.r.rotation.z = this.rot; w.p.rotation.y = w.av ? -this.braq : 0; } this.volant.rotation.z = this.braq * -4.2 * -1 * -1; this.regime = amorti(this.regime, c.conduit ? .18 + clamp((Math.abs(this.v) % 6.2) / 6.2 * .55 + Math.abs(this.v) / 40) + av * .16 : 0, 5, dt); this.g.updateMatrixWorld(true);
     if (this.gyro) this.gyro.material.color.copy(this.opt[this.alerte && Math.sin(G.uTemps.value * 7) > .4 ? 1 : 0]); this.choc = Math.max(0, (this.choc || 0) - dt * 2);
   }
-  oeil(o = new V()) { return o.set(...this.poste).applyMatrix4(this.corps.matrixWorld); }
+  oeil(o = new V()) { this.g.updateMatrixWorld(true); return o.set(...this.poste).applyMatrix4(this.corps.matrixWorld); }
 }
