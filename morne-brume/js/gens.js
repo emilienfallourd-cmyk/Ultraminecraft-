@@ -63,6 +63,9 @@ export class Personne {
   va(points, vit = 1.35, fin = null) { this.etat = 'debout'; this.chemin = points.map(p => p.isVector3 ? [p.x, p.z, p.y] : p); this.vit = vit; this.fin = fin; return this; }
   arrete() { this.chemin = null; }
   geste(n, d = 2.4, cible = null) { this.geste_ = { n, d, cible }; return this; }
+  /** prend place à bord d'un engin (place n) ; h, d : hauteur et avancée des pieds */
+  monte(e, n, h = 0, d = 0) { this.bord = { e, n }; this.hPieds = h; this.sPieds = d; this.a.assis = 1; this.v = 0; return this; }
+  descend(x, z, cap, y = null) { this.bord = null; this.etat = 'debout'; this.a.assis = 0; this.hPieds = this.sPieds = 0; this.volant = 0; return this.place(x, z, cap, y); }
   assied(x, y, z, cap) { this.etat = 'assis'; this.pos.set(x, y, z); this.cap = this.ciblecap = cap; this.chemin = null; this.v = 0; }
   tete(v) { return this.o.tete.getWorldPosition(v).add(_w.set(0, .08, 0)); }
   _r(n, x, y, z) { this.o[n].quaternion.setFromEuler(_e.set(x, y, z, 'YZX')); }
@@ -71,7 +74,7 @@ export class Personne {
   /** jambe : cible de cheville relative à la hanche, dans le plan de marche */
   _j(s, x, y, pied, ecart = 0) { const d = clamp(Math.hypot(x, y), .2, CUI + TIB - .002), a = Math.acos(clamp((CUI * CUI + d * d - TIB * TIB) / (2 * CUI * d), -1, 1)), k = Math.PI - Math.acos(clamp((CUI * CUI + TIB * TIB - d * d) / (2 * CUI * TIB), -1, 1)), th = Math.atan2(x, -y) + a; this._r('cuisse' + s, ecart * (s === 'G' ? -1 : 1), 0, th); this._r('tibia' + s, 0, 0, -k); this._r('pied' + s, 0, 0, pied - th + k); }
   maj(dt, cam, sol = null) {
-    const g = this.groupe, A = this.a; if (!this.visible) { this.niv[0].visible = this.niv[1].visible = false; return; }
+    const g = this.groupe, A = this.a; if (!this.visible) { this.niv[0].visible = this.niv[1].visible = false; return; } const bo = this.bord; if (bo) { bo.e.siege(bo.n, this.pos); this.etat = 'assis'; this.cap = this.ciblecap = bo.e.cap; this.chemin = null; }
     // déplacement
     let vc = 0; if (this.chemin) { const p = this.chemin[0], dx = p[0] - this.pos.x, dz = p[1] - this.pos.z, d = Math.hypot(dx, dz); if (d < Math.max(.22, this.v * .16)) { this.chemin.shift(); if (!this.chemin.length) { this.chemin = null; const f = this.fin; this.fin = null; f?.(); } } else { this.ciblecap = Math.atan2(-dz, dx); const e = Math.abs(angle(this.ciblecap - this.cap)); vc = this.vit * clamp(1.5 - e * .9, .12, 1) * (this.chemin.length === 1 ? clamp(d / .9, .35, 1) : 1); } }
     this.v = amorti(this.v, vc, 6, dt); const e = angle((this.ciblecap ?? this.cap) - this.cap); this.cap += clamp(e * Math.min(1, dt * 5), -dt * 4, dt * 4); if (this.v > .02) { this.pos.x += Math.cos(this.cap) * this.v * dt; this.pos.z -= Math.sin(this.cap) * this.v * dt; } if (sol && this.etat === 'debout') { const y = sol(this.pos.x, this.pos.z, this.pos.y + .5); this.pos.y = amorti(this.pos.y, y, 14, dt); if (Math.abs(this.pos.y - y) > 1) this.pos.y = y; }
@@ -79,7 +82,7 @@ export class Personne {
     this.t += dt; const t = this.t, k = (n, c, v = 7) => A[n] = amorti(A[n], c, v, dt), ge = this.geste_; if (ge && (ge.d -= dt) < 0) this.geste_ = null; const G_ = n => ge?.n === n && ge.d > .35 ? 1 : 0;
     k('assis', this.etat === 'assis' ? 1 : 0, 5); k('marche', clamp(this.v / .5), 8); k('peur', this.peur ? 1 : 0, 3); k('bras', G_('montre')); k('rad', G_('radio')); k('sal', G_('salue')); k('pho', G_('photo')); k('all', G_('parle') || (this.parle > 0 && !ge) ? 1 : 0, 3); k('main', this.volant ? 1 : 0);
     // cycle de marche, pieds posés au sol
-    const v = this.v, foul = clamp(.42 + v * .30, .3, 1.5), cad = v / (foul * 2 * .62) * Math.PI * 2 * .62; this.ph += cad * dt; const m = A.marche, court = clamp((v - 2.2) / 1.6), s1 = Math.sin(this.ph), bob = (.018 + .02 * court) * Math.cos(this.ph * 2) * m - .022 * m - .05 * court * m, res = Math.sin(t * 1.25) * .5, as = A.assis, pe = A.peur, H = this.o; g.position.copy(this.pos); g.rotation.y = this.cap;
+    const v = this.v, foul = clamp(.42 + v * .30, .3, 1.5), cad = v / (foul * 2 * .62) * Math.PI * 2 * .62; this.ph += cad * dt; const m = A.marche, court = clamp((v - 2.2) / 1.6), s1 = Math.sin(this.ph), bob = (.018 + .02 * court) * Math.cos(this.ph * 2) * m - .022 * m - .05 * court * m, res = Math.sin(t * 1.25) * .5, as = A.assis, pe = A.peur, H = this.o; g.position.copy(this.pos); if (bo) bo.e.corps.getWorldQuaternion(g.quaternion); else g.rotation.set(0, this.cap, 0);
     const pd = Math.sin(t * .31 + this.k * 9) * (1 - m) * (1 - as); H.bassin.position.copy(H.bassin.userData.p); H.bassin.position.y += bob * 1 - as * .515 - pe * .05 * (1 - as); H.bassin.position.z += pd * .022 + s1 * .012 * m; this._r('bassin', pd * .025 + s1 * .03 * m, -s1 * .09 * m, -as * -.10 - .05 * court - pe * .08);
     this._r('dos', -pd * .03 - s1 * .02 * m, s1 * .06 * m, -.02 + res * .008 - as * .02 - .03 * m); this._r('torse', -pd * .02, s1 * .10 * m + (A.bras * (this.gy || 0) * .25), -.02 + res * .014 - .05 * m * clamp(v / 2) - pe * .22);
     for (const [s, dp] of [['G', 0], ['D', Math.PI]]) {

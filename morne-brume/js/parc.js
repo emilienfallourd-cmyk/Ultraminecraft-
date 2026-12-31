@@ -15,6 +15,13 @@ export class Parc extends Monde {
     const q = new URLSearchParams(location.search); if (q.get('kit')) this.vitrine(at('accueil')); else { this.heliport(at('accueil')); this.accueil(at('accueil')); this.place(at('accueil')); this.gare(at('accueil')); }
     this.hotel(at('hotel')); this.jardins(at('hotel')); this.ponton(at('ponton')); this.passerelle(at('combe')); this.observatoire(at('roi')); this.tour(at('carillon')); this.masque();
   }
+  /** coupure générale : lampes, lanternes et poteaux */
+  panne(v) { if (this.noir === v) return; this.noir = v; for (const l of this.courant) l.on = !v; for (const l of this.lampes) if (!l.secours) l.on = !v; this.uAlim.value = v ? 0 : 1; }
+  porte(id, v = 1) { const p = this.portesN[id]; if (p) p.cible = v; return p; }
+  maj(dt, cam, nuit) {
+    super.maj(dt, cam, nuit); if (this.noir) M.uLueur.value *= .012;
+    for (const p of this.portesI) if (p.a !== p.cible) { const d = p.cible - p.a; p.a = abs(d) < .012 ? p.cible : p.a + Math.sign(d) * min(abs(d), dt * (1.1 + 1.6 * abs(d))); const e = p.a * p.a * (3 - 2 * p.a); p.g.rotation.y = p.r0 + p.sens * e * 1.62; p.mur.off = p.a > .3; }
+  }
   // ---------- pièces communes
   /** lampe d'intérieur, coupée par la panne */
   luire(K, x, y, z, c = 0xffdcb4, i = 14, r = 11, nuit = false) { const l = this.lampe(K.vers(x, y, z), c, i * 1.25, r * 1.25, nuit); this.courant.push(l); return l; }
@@ -236,7 +243,7 @@ export class Parc extends Monde {
   // ---------- observatoire du Roi : tambour de lave et couronne vitrée
   observatoire(K) {
     const X = 3, Z = 1, R = 6.3, Y = 5.0, T = Y + 3.2; INT.value[2].set(K.o.x + X, K.o.z + Z, R * .82, R * .82); this.dalles(K, -8.5, -4, 13, 13, .07); const n = 28, P = (a, r, y) => [X + cos(a) * r, y, Z + sin(a) * r]; for (let j = 0; j < 8; j++) for (let i = 0; i < n; i++) { const a = (i + (j % 2) * .5) / n * 6.283, r = R + .35 - j * .05; let da = a - PI; while (da > PI) da -= 6.283; if (j < 4 && abs(da) < .13) continue; K.b('basalte', ...[P(a, r - .3, 0)].flatMap(p => [p[0], j ? j * .62 : -1, p[2]]), .66 + .07 * hash2(i, j, 2), j ? .60 : 1.60, 1.42, [0xffffff, 0xe6e2da, 0xf4efe6][(i + j) % 3], { y: -a }); }
-    for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283, p = P(a, R, 0); K.mur(p[0], p[2], .4, 1.02, -a, -1, Y - .1); } K.t('beton', [X, Y - .16, Z], [X, Y - .04, Z], R + .75, R + .75, 48, 0xd8ccb0); K.t('parquet', [X, Y - .04, Z], [X, Y, Z], R - .1, R - .1, 40, BLANC); K.sol(X, Z, (R + .4) * .93, (R + .4) * .42, Y); K.sol(X, Z, (R + .4) * .42, (R + .4) * .93, Y); K.sol(X, Z, (R + .4) * .72, (R + .4) * .72, Y);
+    for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283, p = P(a, R, 0); K.mur(p[0], p[2], .4, 1.02, -a, -1, Y - .1); } K.t('beton', [X, Y - .16, Z], [X, Y - .04, Z], R + .75, R + .75, 48, 0xd8ccb0); K.t('parquet', [X, Y - .04, Z], [X, Y, Z], R - .1, R - .1, 40, BLANC); for (let i = 0; i < 8; i++) K.sol(X, Z, (R + .55) * .98, (R + .55) * .2, Y, i * PI / 8); K.sol(X, Z, (R + .4) * .72, (R + .4) * .72, Y);
     // rampe de pierre enroulée autour du tambour, de l'ouest vers l'est par le sud
     const N = 26, a0 = PI * 1.02, a1 = PI * 2.28 - PI * 1.0 + PI * .98; void a1; const tour_ = PI * 1.12, ang = t => a0 - t * tour_; for (let i = 0; i < N; i++) { const t = (i + .5) / N, a = ang(t), y = Y * (i + 1) / N, p = P(a, R + 1.55, 0), h = y + .6; K.b('basalte', p[0], -.6, p[2], 1.9, h - .05, (R + 2.4) * tour_ / N + .12, BLANC, { y: -a }); K.b('beton', p[0], y - .06, p[2], 1.95, .06, (R + 2.4) * tour_ / N + .14, 0xd8ccb0, { y: -a }); K.sol(p[0], p[2], (R + 2.4) * tour_ / N / 2 + .12, .98, Y * i / N + .08, -a + PI / 2, Y * (i + 1) / N + .08 > Y ? Y : Y * (i + 1) / N + .08); if (i % 2 === 0) { const q = P(ang((i) / N), R + 2.45, 0), r = P(ang((i + 2) / N), R + 2.45, 0), ya = Y * (i + .5) / N, yb = Y * (i + 2.5) / N; K.t('verni', [q[0], ya + 1.02, q[2]], [r[0], yb + 1.02, r[2]], .05, .05, 8, TECK); K.t('metal', [q[0], ya + .55, q[2]], [r[0], yb + .55, r[2]], .016, .016, 6, PATINE); K.t('metal', [q[0], ya - .1, q[2]], [q[0], ya + 1.02, q[2]], .028, .028, 8, PATINE); K.mur((q[0] + r[0]) / 2, (q[2] + r[2]) / 2, .07, hypot(q[0] - r[0], q[2] - r[2]) / 2, -ang((i + 1) / N), ya - 1, yb + 1.3); } }
     // couronne vitrée, dévers vers l'extérieur ; la porte s'ouvre en haut de la rampe

@@ -22,6 +22,13 @@ export class Son {
     if (p) { q = c.createPanner(); q.panningModel = Q.tactile ? 'equalpower' : 'HRTF'; q.distanceModel = 'inverse'; q.refDistance = ref; q.rolloffFactor = 1.1; q.maxDistance = 3000; this.ou(q, p); const f = c.createBiquadFilter(); f.type = 'lowpass'; const d = this.oreille ? this.oreille.distanceTo(p) : 0; f.frequency.value = clamp(14000 / (1 + d / 140), 700, 14000); g.connect(f); f.connect(q); q.connect(this.sortie); delai += Math.min(d / 340, 2.5); } else g.connect(this.sortie);
     this.nb++; s.onended = () => { this.nb--; }; s.start(c.currentTime + delai);
   }
+  /** boucle tenue : renvoie une poignée { vol(v, d), taux(k), ou(p), arrete(d) } */
+  boucle(n, { v = 0, p = null, ref = 14 } = {}) {
+    const h = { v, k: 1, p: p?.clone(), vol: (x, d = .4) => { h.v = x; if (h.g) h.g.gain.setTargetAtTime(x, this.ctx.currentTime, d); return h; }, taux: k => { h.k = k; if (h.s) h.s.playbackRate.setTargetAtTime(k, this.ctx.currentTime, .1); }, ou: q => { h.p = q; if (h.q) this.ou(h.q, q); }, arrete: (d = .8) => { h.vol(0, d); h.fin = true; setTimeout(() => { try { h.s?.stop(); } catch { /* déjà arrêté */ } h.g?.disconnect(); }, d * 4000); } }; if (!this.ctx) return h;
+    this.charge(n).then(t => { if (!t || h.fin) return; const c = this.ctx, s = h.s = c.createBufferSource(), g = h.g = c.createGain(); s.buffer = t; s.loop = true; s.playbackRate.value = h.k; g.gain.value = 0; s.connect(g); if (h.p) { const q = h.q = c.createPanner(); q.panningModel = 'equalpower'; q.refDistance = ref; q.rolloffFactor = 1.1; this.ou(q, h.p); g.connect(q); q.connect(this.sortie); } else g.connect(this.sortie); s.start(); h.vol(h.v); }); return h;
+  }
+  /** thème en fond : null pour le silence */
+  musique(n, v = .30, d = 1.6) { if (this.mus?.n === n) { this.mus?.h.vol(v, d); return; } this.mus?.h.arrete(d); this.mus = n ? { n, h: this.boucle(n, { v: 0 }) } : null; this.mus?.h.vol(v, d); }
   ou(q, p) { if (q.positionX) { q.positionX.value = p.x; q.positionY.value = p.y; q.positionZ.value = p.z; } else q.setPosition(p.x, p.y, p.z); }
   cri(id, pos, ech = 1, v = 1, nom = null) { const L = CRIS[id]; if (!L || !this.oreille) return; const d = this.oreille.distanceTo(pos), ref = PORTEE[id] || 20; if (d > ref * 22) return; const p = pos.clone(); p.y += id === 'brachio' ? 9 : 2; this.joue(nom || L[Math.random() * (id === 'trex' || id === 'utah' ? L.length : 2) | 0], { p, v: v * .95, k: (1.06 - (ech - 1) * .6) * (.94 + Math.random() * .12), ref }); }
   pas(pos, m, co = 0) { this.joue('pas', { p: pos.clone(), v: clamp(m * .55 + co * .3, .1, 1.1), k: clamp(1.7 - m * .6, .7, 1.7), ref: 6 * m + 2 }); }
