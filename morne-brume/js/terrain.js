@@ -42,12 +42,12 @@ export class Terrain {
       {float cou=texture2D(uBruit,vec2((vXZ.x+vXZ.y)*.0042,vMonde.y*.0007)).g;float ver=smoothstep(.42,.62,cou+(n2.b-.5)*.5+(N0.y-.55)*.7)*roc;col=mix(col,vec3(.040,.072,.020)*(.6+1.1*n3.g),ver*.80);col*=1.-.30*roc*smoothstep(.45,.75,texture2D(uBruit,vec2((vXZ.x-vXZ.y)*.02,vMonde.y*.0016)).r);} float loin=smoothstep(140.,900.,dist);
       // vues lointaines : la canopée et l'herbe prennent leur vraie teinte
       col=mix(col,vec3(.030,.058,.016)*(.75+.7*n2.g+.5*(n3.r-.5)),foret*reste*loin*.88); col=mix(col,mix(vec3(.066,.090,.027),vec3(.138,.124,.050),se)*(.75+.5*n2.r),he*(.25+.45*loin)*(1.-piste));
-      float mou=max(uMouille*.75,max(hum*.7,(1.-smoothstep(.15,1.3,alt))*(1.-roc*.4))); mou=max(mou,(1.-smoothstep(.1,1.2,alt-24.2))*step(.5,b.b)*.0); col*=1.-.42*mou; gR=mix(.96,.42,mou*mou*(.5+.5*acc.y)); gR=mix(gR,.88,roc*.6); gAO=mix(1.,.20,foret*(1.-loin)); 
+      float mou=max(uMouille*.75,max(hum*.7,(1.-smoothstep(.15,1.3,alt))*(1.-roc*.4))); mou=max(mou,(1.-smoothstep(.1,1.2,alt-24.2))*step(.5,b.b)*.0); col*=1.-.42*mou; gR=mix(.96,.42,mou*mou*(.5+.5*acc.y)); gR=mix(gR,.88,roc*.6); gAO=mix(1.,.27,foret*(1.-loin)); 
       float flq=uMouille*smoothstep(.60,.72,n2.a+(1.-pente*6.)*.12)*smoothstep(.12,.03,pente)*piste; col*=1.-.4*flq; gR=mix(gR,.06,flq); acc*=1.-flq;
       {float lu=dot(col,vec3(.3,.6,.1));col=mix(vec3(lu),col,.80);}
       gN=normalize(N0+acc*(1.35-.5*loin)); diffuseColor.rgb=col;`);
       f = rem(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=gR;'); f = rem(f, '#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);');
-      f = rem(f, '#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gAO; reflectedLight.indirectSpecular*=gAO*gAO*smoothstep(1.,.3,gR);'); s.fragmentShader = f;
+      f = rem(f, '#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gAO*mix(vec3(1.14,1.06,.62),vec3(1.),gAO); reflectedLight.indirectSpecular*=gAO*gAO*smoothstep(1.,.3,gR);'); s.fragmentShader = f;
     }, { MB_OMBRE_LOIN: '(1.-.72*smoothstep(.25,.6,texture2D(uBio,(vMonde.xz+uVersSoleil.xz*9.+4096.)/8192.).r))' });
     this.mesh = new THREE.Mesh(geo, m); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.groupe.add(this.mesh);
     // bornes verticales par nœud

@@ -12,10 +12,10 @@ export const hash2 = (x, y, s = 0) => { let h = Math.imul(x | 0, 374761393) + Ma
 // ---------- qualité
 const tactile = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && !matchMedia('(pointer:fine)').matches;
 const NIVEAUX = {
-  bas: { nom: 'Économe', echelle: .7, dprMax: 1.1, ombre: 1024, portee: [22, 85], tex: 512, dinoTex: 1, ciel: 768, pas: 14, msaa: 0, ao: false, rayons: false, ssr: false, herbe: [72, .62], herbeLoin: 0, arbres: [26, 85, 900], dens: .55, plantes: 42, grille: 16, lod: 1.9, traine: 90 },
-  moyen: { nom: 'Équilibré', echelle: .85, dprMax: 1.5, ombre: 1536, portee: [26, 120], tex: 1024, dinoTex: 1, ciel: 1024, pas: 20, msaa: 0, ao: true, rayons: true, ssr: false, herbe: [104, .55], herbeLoin: 72, arbres: [34, 120, 1600], dens: .8, plantes: 60, grille: 24, lod: 2.2, traine: 130 },
-  haut: { nom: 'Élevé', echelle: 1, dprMax: 1.5, ombre: 2048, portee: [30, 170], tex: 1024, dinoTex: 2, ciel: 1536, pas: 28, msaa: 4, ao: true, rayons: true, ssr: true, herbe: [150, .48], herbeLoin: 110, arbres: [48, 170, 2600], dens: 1, plantes: 90, grille: 32, lod: 2.4, traine: 180 },
-  ultra: { nom: 'Cinéma', echelle: 1, dprMax: 2, ombre: 4096, portee: [36, 230], tex: 1024, dinoTex: 2, ciel: 2048, pas: 40, msaa: 4, ao: true, rayons: true, ssr: true, herbe: [200, .44], herbeLoin: 150, arbres: [65, 230, 3600], dens: 1, plantes: 120, grille: 32, lod: 3.2, traine: 260 },
+  bas: { nom: 'Économe', echelle: .7, dprMax: 1.1, ombre: 1024, portee: [22, 85], tex: 512, dinoTex: 1, ciel: 768, pas: 14, msaa: 0, ao: false, vol: 0, rayons: false, ssr: false, herbe: [72, .62], herbeLoin: 0, arbres: [26, 85, 900], dens: .55, plantes: 42, grille: 16, lod: 1.9, traine: 90 },
+  moyen: { nom: 'Équilibré', echelle: .85, dprMax: 1.5, ombre: 1536, portee: [26, 120], tex: 1024, dinoTex: 1, ciel: 1024, pas: 20, msaa: 0, ao: true, vol: 6, rayons: true, ssr: false, herbe: [96, .56], herbeLoin: 60, arbres: [34, 120, 1600], dens: .8, plantes: 60, grille: 24, lod: 2.2, traine: 130 },
+  haut: { nom: 'Élevé', echelle: 1, dprMax: 1.5, ombre: 2048, portee: [30, 170], tex: 1024, dinoTex: 2, ciel: 1536, pas: 28, msaa: 4, ao: true, vol: 14, rayons: true, ssr: true, herbe: [150, .48], herbeLoin: 110, arbres: [48, 170, 2600], dens: 1, plantes: 90, grille: 32, lod: 2.4, traine: 180 },
+  ultra: { nom: 'Cinéma', echelle: 1, dprMax: 2, ombre: 4096, portee: [36, 230], tex: 1024, dinoTex: 2, ciel: 2048, pas: 40, msaa: 4, ao: true, vol: 22, rayons: true, ssr: true, herbe: [200, .44], herbeLoin: 150, arbres: [65, 230, 3600], dens: 1, plantes: 120, grille: 32, lod: 3.2, traine: 260 },
 };
 export const lire = k => { try { return localStorage.getItem(k); } catch { return null; } };
 export const ecrire = (k, v) => { try { localStorage.setItem(k, v); } catch { /* stockage indisponible */ } };
@@ -87,7 +87,7 @@ C.fog_fragment = '#ifdef USE_FOG\n gl_FragColor.rgb=brumeAir(gl_FragColor.rgb,vM
  directLight.color*=mbOmbre;
  RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
  #ifdef MB_TRANSLUCIDE
-  { float tr=pow(max(dot(geometryViewDir,-directLight.direction),0.),3.)*.9+max(-dot(geometryNormal,directLight.direction),0.)*.55; reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*vec3(1.25,1.35,.5)*tr*.318*MB_TRANSLUCIDE; }
+  { float tr=pow(max(dot(geometryViewDir,-directLight.direction),0.),3.)*.9+max(-dot(geometryNormal,directLight.direction),0.)*.55; reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*vec3(1.20,1.22,.42)*tr*.318*MB_TRANSLUCIDE; }
  #endif
 #endif` + s.slice(e);
 }

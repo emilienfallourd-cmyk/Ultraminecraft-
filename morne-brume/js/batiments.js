@@ -1,6 +1,6 @@
 // Bâtiments de Morne-Brume : station créole, nurserie de verre, port, phare, belvédère, turbine, camp, relais, clôtures
 import * as THREE from 'three';
-import { G, Q, ile, haut, mat, rem, clamp, lerp, hash2, normale, DEMI, alea, eau } from './base.js';
+import { G, Q, ile, haut, mat, rem, clamp, lerp, hash2, normale, DEMI, alea, eau, route } from './base.js';
 import { Atelier, M, INT, Ecran, terminal } from './atelier.js';
 const CREME = 0xe6dcc0, BLEU = 0x2f5f66, ROUGE = 0x8c3a2a, TOIT = 0x7f3a2c, VERT = 0x47614a, SOMBRE = 0x2a2e2c, GRIS = 0x8d9391, PETROLE = 0x2c4648, OR = 0xd99a2b;
 export class Monde {
@@ -10,6 +10,12 @@ export class Monde {
   plancher(o) { o.c = Math.cos(o.ry); o.s = Math.sin(o.ry); this.case_(o, a => a.push(o), this.solsG); return o; }
   /** hauteur du sol praticable sous les pieds */
   sol(x, z, y = 1e9) { let h = haut(x, z); const a = this.solsG.get(Math.floor(z / 16) * 4096 + Math.floor(x / 16)); if (a) for (const o of a) { const dx = x - o.x, dz = z - o.z, u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c; if (Math.abs(u) <= o.hx && Math.abs(v) <= o.hz) { const q = lerp(o.y, o.y1, (u / o.hx + 1) / 2); if (q <= y + .55 && q > h) h = q; } } return h; }
+  /** vrai si l'endroit est un coin de verdure libre autour d'un bâtiment : ni mur, ni dalle, ni piste, ni point utile */
+  libre(x, z, m = 1.6) {
+    let dans = false; for (const n in this.P) { const p = this.P[n], b = p.b; if (n !== 'port' && x > p.x + b[0] && x < p.x + b[2] && z > p.y + b[1] && z < p.y + b[3]) { dans = true; break; } } if (!dans || route(x, z) < 7) return false;
+    for (const G_ of [this.grille, this.solsG]) for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = G_.get((Math.floor(z / 16) + j) * 4096 + Math.floor(x / 16) + i); if (a) for (const o of a) { const dx = x - o.x, dz = z - o.z; if (Math.abs(dx * o.c - dz * o.s) < o.hx + m && Math.abs(dx * o.s + dz * o.c) < o.hz + m) return false; } }
+    this.utiles ||= [...Object.values(this.pts), this.garage, ...this.actions.map(a => a.p)].filter(p => p?.x !== undefined); for (const p of this.utiles) if (Math.hypot(p.x - x, p.z - z) < 6.5) return false; return true;
+  }
   /** repousse un cercle hors des murs ; renvoie vrai si contact */
   pousse(p, r, h = 1.7, sauf = null) { let t = false; const a = this.grille.get(Math.floor(p.z / 16) * 4096 + Math.floor(p.x / 16)); if (a) for (const o of a) { if (o.off || o === sauf || p.y + h < o.y0 || p.y + .45 > o.y1) continue; const dx = p.x - o.x, dz = p.z - o.z, u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c, cx = clamp(u, -o.hx, o.hx), cz = clamp(v, -o.hz, o.hz); let ex = u - cx, ez = v - cz, d = Math.hypot(ex, ez); if (d >= r) continue; let nu, nv; if (d > 1e-5) { nu = cx + ex / d * r; nv = cz + ez / d * r; } else if (o.hx - Math.abs(u) < o.hz - Math.abs(v)) { nu = Math.sign(u || 1) * (o.hx + r); nv = v; } else { nu = u; nv = Math.sign(v || 1) * (o.hz + r); } p.x = o.x + nu * o.c + nv * o.s; p.z = o.z - nu * o.s + nv * o.c; t = o; } return t; }
   lampe(p, c = 0xffd9a0, i = 9, r = 16, nuit = true) { const l = { p, c: new THREE.Color(c), i, r, nuit, on: true }; this.lampes.push(l); return l; }
@@ -31,7 +37,7 @@ export class Monde {
   marches(K, x, z, ry, y, lg, n, c = 0xd6d2c6) { const c_ = Math.cos(ry), s = Math.sin(ry), h = y / n, p = .30; for (let i = 0; i < n; i++) { const d = (n - i - .5) * p; K.b('beton', x + s * d, i * h, z + c_ * d, lg, h, p + .02, c, { y: ry }); } const L = n * p; K.sol(x + s * L / 2, z + c_ * L / 2, L / 2 + .15, lg / 2, y, ry - Math.PI / 2, 0); }
   lampadaire(K, x, z, h = 6.5, ry = 0) { K.t('metal', [x, 0, z], [x, h, z], .09, .055, 8, SOMBRE); const dx = Math.sin(ry), dz = Math.cos(ry); K.t('metal', [x, h - .1, z], [x + dx * 1.3, h + .25, z + dz * 1.3], .035, .03, 6, SOMBRE); K.b('metal', x + dx * 1.4, h + .10, z + dz * 1.4, .34, .16, .5, SOMBRE, { y: ry }); K.b('lueur', x + dx * 1.4, h + .085, z + dz * 1.4, .28, .02, .42, 0xffd8a0, { y: ry }); K.mur(x, z, .12, .12, 0, 0, h); this.lampe(K.vers(x + dx * 1.4, h - .1, z + dz * 1.4), 0xffcf94, 34, 26); }
   construit() {
-    const P = ile.plan.pads, at = (n, ry = 0) => new Atelier(P[n].x, P[n].z, P[n].y, ry), self = this; this.P = P; for (const n in P) this.exclu.push([P[n].x, P[n].y, P[n].r * .92]);
+    const P = ile.plan.pads, at = (n, ry = 0) => new Atelier(P[n].x, P[n].z, P[n].y, ry), self = this; this.P = P; for (const n in P) { const [a, b, c, d] = P[n].b; this.exclu.push([P[n].x + (a + c) / 2, P[n].y + (b + d) / 2, (c - a) / 2, (d - b) / 2]); }
     this.station(at('station')); this.nurserie(at('nurserie', .35)); this.port(at('port')); this.phare(at('phare')); this.belvedere(at('belvedere', 0)); this.turbine(at('turbine', -.4)); this.camp(at('camp', 2.4)); this.relais(at('relais')); this.clotures(); void self; const S = P.station, T = P.turbine, H = P.port, F = P.phare; [[S.x - 34.5, S.y + 10, 18.5, 8], [S.x + 12, S.y + 23, 7, 4], [T.x, T.y, 3.6, 3.2], [H.x + 46, H.y + 18, 11, 6], [F.x + 13.5, F.y - .5, 4.5, 3.5]].forEach((v, i) => INT.value[i].set(...v));
   }
   station(K) {

@@ -14,16 +14,19 @@ for l in L['lakes']:
     M=(np.hypot(X-l['x'],Y-l['y'])<l['r']+40)&ni.binary_dilation(L['keep'],iterations=3);lv[M]=l['level'];lake|=M&(h<l['level'])
 gy,gx=np.gradient(h,m);sl=np.hypot(gx,gy);dl=ni.distance_transform_edt(~lake)*m;ds=ni.distance_transform_edt(h>0)*m
 n1=noise(500,5,1);n2=noise(140,4,2);n3=noise(1400,3,3)
-F=.62+.34*n1+.16*n2+.15*n3;F=np.where(h>380,F*.8,F)
-val=dict(cornes=.10,lac=.30,vents=.05,plaques=.42,roi=.34,combe=.95,geants=.14)
+F=.90+.20*n1+.14*n2+.12*n3;F=np.where(h>380,F*.85,F)
+# emprise reelle des batiments : la jungle s'arrete juste derriere
+EMP=dict(station=(-70,-31,36,40),port=(-66,-45,66,38),phare=(-9,-12,26,15),belvedere=(-14,-14,19,14),turbine=(-13,-15,14,11),camp=(-19,-16,18,18),relais=(-8,-8,17,17),nurserie=(-23,-26,25,26))
+def drect(p,b): return np.hypot(np.maximum(np.maximum(p['x']+b[0]-X,X-p['x']-b[2]),0),np.maximum(np.maximum(p['y']+b[1]-Y,Y-p['y']-b[3]),0))
+val=dict(cornes=.34,lac=.52,vents=.20,plaques=.60,roi=.56,combe=.98,geants=.38)
 for k,e in enumerate(L['enc']):
-    M=enc==k+1;v=val[e['id']];g=np.clip(v*1.25+.42*(n2*.6+n1*.5)-.10,0,1.);F=np.where(M,g,F)
-F*=1-sm(.85,1.35,sl);F*=sm(6,15,road);F*=sm(3,9,fence)*1.;F*=sm(2.5,9,h);F*=sm(2,14,dl);F[lake]=0
-sav=np.exp(-(((X+2100)/1500)**2+((Y-1650)/1350)**2)**2);F*=1-.55*sav
-for n,p in L['pads'].items(): F*=sm(p['r']*1.0,p['r']*1.45,np.hypot(X-p['x'],Y-p['y']))
+    M=enc==k+1;v=val[e['id']];g=np.clip(v*1.25+.55*(n2*.6+n1*.5)-.10,0,1.);F=np.where(M,g,F)
+F*=1-sm(.85,1.35,sl);F*=sm(3.5,8.5,road);F*=sm(1.5,5,fence);F*=sm(2.5,9,h);F*=sm(2,14,dl);F[lake]=0
+sav=np.exp(-(((X+2100)/1500)**2+((Y-1650)/1350)**2)**2);F*=1-.12*sav
+for n,p in L['pads'].items(): F*=sm(1.5,9,drect(p,EMP[n]))
 F=np.clip(F,0,1)
-G=np.clip(.75+.25*n2,0,1)*(1-sm(.7,1.1,sl))*sm(4.2,9,road)*sm(2.2,6,h)*(1-F*.45);G[lake]=0
-for n,p in L['pads'].items(): G*=.12+.88*sm(p['r']*.9,p['r']*1.2,np.hypot(X-p['x'],Y-p['y']))
+G=np.clip(.75+.25*n2,0,1)*(1-sm(.7,1.1,sl))*sm(3.4,6,road)*sm(2.2,6,h)*(1-F*.92);G[lake]=0
+for n,p in L['pads'].items(): G*=.12+.88*sm(0,6,drect(p,EMP[n]))
 wet=np.maximum(np.exp(-dl/16),np.exp(-np.maximum(ds,0)/14)*(h<8));acc=ni.zoom(np.load(W0+'isl/flow.npz')['acc'],2,order=1)[:N,:N];wet=np.maximum(wet,ni.gaussian_filter(sm(500,3000,acc),1.2)*.95*(h>1))
 P=np.exp(-np.maximum(ds-10,0)/60)*(h>2.2)*(h<26)*(sl<.6)*sm(8,14,road)*np.clip(.35+.5*n2,0,1);P=np.maximum(P,np.exp(-dl/30)*np.clip(.1+.4*n1,0,1)*~lake*(sl<.5)*sm(8,14,road))
 dry=np.clip(sav*.9+.25*n3*.5+(L and .0),0,1)
@@ -35,6 +38,7 @@ bio=np.stack([u8(half(F)),u8(half(G)),u8(half(wet)),u8(half(P)),u8(half(dry))]);
 def filt(a): b=a.astype(np.int16).copy();b[...,1:]-=a[...,:-1].astype(np.int16);return (b&255).astype(np.uint8)
 open(OUT+'data/biomes.bin','wb').write(zlib.compress(filt(bio).tobytes()+filt(u8(road/32)[None])[0].tobytes(),9))
 r1=lambda a:[round(float(v),1) for v in a]
+for n,p in L['pads'].items(): p['b']=list(EMP[n])
 lay=dict(roads=[dict(p=[r1((*p,z)) for p,z in zip(r,rz)]) for r,rz in zip(L['roads'],L['rz'])],enc=[dict(id=e['id'],n=e['n'],x=e['x'],y=e['y'],gate=int(e['gate']),pts=[r1(p) for p in e['pts']]) for e in L['enc']],lakes=L['lakes'],pads=L['pads'])
 # contours des lacs : grille d'eau 8 m
 LW=[]

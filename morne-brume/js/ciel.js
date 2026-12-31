@@ -56,7 +56,7 @@ export class Ciel {
             float a=1.-exp(-x*.0085*dt);L+=T*a*c;dm+=T*a*t;dw+=T*a;T*=1.-a;if(T<.02)break;}}
         T=mix(T,1.,.0);float di=dw>0.?dm/dw:0.;float br=exp(-di*.000042*(1.+uOrage*2.));vec3 c=mix(ciel,L+ciel*T,1.);c=mix(ciel,c,mix(1.,br,1.-T));
         // cirrus
-        vec3 ci=d*(7200./max(d.y,.06));float f=texture(uB3,vec3(ci.x*.000011+uDec.x*.00001,ci.z*.00005,.1)).r*texture(uB3,vec3(ci.x*.00004,ci.z*.00013+.3,.6)).r;f=smoothstep(.22,.55,f)*smoothstep(.03,.25,d.y)*.38*(1.-uOrage);c+=uLumNuage*f*T*(.10+.55*hg(mu,.6));
+        vec3 ci=d*(7200./max(d.y,.06));float f=texture(uB3,vec3(ci.x*.000011+uDec.x*.00001,ci.z*.00005,.1)).r*texture(uB3,vec3(ci.x*.00004,ci.z*.00013+.3,.6)).r;f=smoothstep(.22,.55,f)*smoothstep(.03,.25,d.y)*.22*(1.-uOrage);c+=uLumNuage*f*T*(.10+.55*hg(mu,.6));
         gl_FragColor=vec4(min(c,vec3(400.)),T);}`, u);
     this.fEnv = new Passe(/* glsl */`precision highp float;varying vec2 vUv;uniform sampler2D uA,uB;uniform float uM;uniform vec3 uSolA,uSolE,uVert;${HEMI}
       void main(){float a=(vUv.x-.5)*6.2831853,e=(vUv.y-.5)*3.14159265,c=cos(e);vec3 d=vec3(cos(a)*c,sin(e),sin(a)*c);vec3 h=d;h.y=max(h.y,.006);vec2 q=uvH(normalize(h));vec3 s=mix(textureLod(uA,q,0.).rgb,textureLod(uB,q,0.).rgb,uM);
@@ -90,17 +90,17 @@ export class Ciel {
     const E = this.u.uE.value = 20; const L = this.lum = new THREE.Color(t[0], t[1], t[2]).multiplyScalar(E * .235); const lune = smooth(-.02, .15, this.u.uLune.value.y) * nuit;
     this.dome.material.uniforms.uDisque.value.setRGB(t[0], t[1], t[2]).multiplyScalar(E * smooth(-.02, .0, S.y) * k);
     this.u.uLumNuage.value.setRGB(...transmission(Math.max(S.y + .035, -.012))).multiplyScalar(E * 1.05 * k); if (nuit > .5) this.u.uLumNuage.value.setRGB(.6, .75, 1).multiplyScalar(.022 * lune + .002);
-    const j = smooth(-.12, .35, S.y); this.u.uAmb.value.setRGB(.30, .42, .60).multiplyScalar(lerp(.004, 3.1, j * j) * (1 - .55 * this.u.uOrage.value)); this.u.uAmb.value.r += .55 * smooth(-.1, .03, S.y) * smooth(.3, .05, S.y); this.u.uAmb.value.g += .22 * smooth(-.1, .03, S.y) * smooth(.3, .05, S.y);
+    const j = smooth(-.12, .35, S.y); this.u.uAmb.value.setRGB(.30, .42, .60).multiplyScalar(lerp(.0065, 3.1, j * j) * (1 - .55 * this.u.uOrage.value)); this.u.uAmb.value.r += .55 * smooth(-.1, .03, S.y) * smooth(.3, .05, S.y); this.u.uAmb.value.g += .22 * smooth(-.1, .03, S.y) * smooth(.3, .05, S.y);
     if (this.eclair > 0) this.u.uAmb.value.addScalar(this.eclair * 1.5);
     // lumière directe : soleil puis lune
     const jour = S.y > -.012; const D = G.uVersSoleil.value.copy(jour ? S : this.u.uLune.value); if (D.y < .035) D.y = .035; D.normalize(); G.uSoleil.value.copy(D);
-    const nu = clamp(1 - smooth(.52, .85, this.couvert) * .93); if (jour) G.uCouleurSoleil.value.copy(L).multiplyScalar(nu); else G.uCouleurSoleil.value.setRGB(.55, .72, 1).multiplyScalar(.034 * lune * (.3 + .7 * nu)); G.uJour.value = jour ? 1 : .4; G.uBrume.value.w = clamp(1 - Math.abs(this.couvert - .45) * 2.2, 0, .85) * (jour ? 1 : 0);
+    const nu = clamp(1 - smooth(.52, .85, this.couvert) * .93); if (jour) G.uCouleurSoleil.value.copy(L).multiplyScalar(nu); else G.uCouleurSoleil.value.setRGB(.55, .72, 1).multiplyScalar(.055 * lune * (.3 + .7 * nu)); G.uJour.value = jour ? 1 : .4; G.uBrume.value.w = clamp(1 - Math.abs(this.couvert - .45) * 2.2, 0, .85) * (jour ? 1 : 0);
   }
   /** calcule tout d'un coup (chargement, saut d'heure) */
   immediat() { this.astres(); for (let k = 0; k < 2; k++) { this.nuages.rend(this.r, this.C[k]); } this.fEnv.u.uA.value = this.C[0].texture; this.fEnv.u.uB.value = this.C[1].texture; this.fEnv.u.uM.value = 0; this.cible = 2; this.pas = 0; this.envNow(); this.ombreNow(); }
   envNow() {
     const v = this.fEnv.u.uVert.value, L = G.uCouleurSoleil.value, a = this.u.uAmb.value; const y = Math.max(G.uVersSoleil.value.y, 0); v.setRGB((L.r * y + a.r * .4) * .115, (L.g * y + a.g * .4) * .118, (L.b * y + a.b * .4) * .055);
-    this.fEnv.rend(this.r, this.env); const n = this.pm.fromEquirectangular(this.env.texture, this.rtPM); this.rtPM = n; this.scene.environment = n.texture; this.scene.environmentIntensity = 1; this.r.setRenderTarget(null); this.age = 0;
+    this.fEnv.rend(this.r, this.env); const n = this.pm.fromEquirectangular(this.env.texture, this.rtPM); this.rtPM = n; this.scene.environment = n.texture; this.scene.environmentIntensity = 1 + 2.6 * (this.nuit || 0); this.r.setRenderTarget(null); this.age = 0;
   }
   ombreNow() { this.solOmbre = this.solOmbre || new THREE.Vector3(); this.solOmbre.copy(G.uVersSoleil.value); this.fOmbre.rend(this.r, this.ombre); this.r.setRenderTarget(null); }
   maj(dt, cam) {

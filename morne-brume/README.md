@@ -32,7 +32,9 @@ La qualité d'image se choisit dans les réglages (Économe, Équilibré, Élev�
 
 - `js/` moteur, monde et règles ; `css/`, `index.html` interface ;
 - `data/`, `tex/`, `son/` données produites par `tools/` ;
-- `tools/` scripts Python qui fabriquent le relief, les textures, les plantes, les animaux et les sons (terminer par `python texte.py`, qui met les données en texte).
+- `js/vegetation.js` sème la jungle : 11 essences d'arbres, 11 plantes de sous-bois et un couvre-sol, avec une lisière serrée le long des routes et des massifs autour des bâtiments.
+- `js/post.js` calcule les rayons de lumière à travers les vraies ombres du feuillage, puis l'exposition et la courbe de film.
+- `tools/` scripts Python qui fabriquent le relief, les textures, les plantes, les animaux et les sons (terminer par `python texte.py`, qui met les données en texte ; `MB_CACHE=atlas.npz python plantes.py geo` refait les plantes sans redessiner les feuilles).
 
 ## Crédits et licences
 
