@@ -19,7 +19,7 @@ export class Terrain {
       vec2 gr=position.xz*${g}.; vec2 im=fract(gr*.5)*2.; w-=im*pasg*mo; vXZ=w; vec3 transformed=vec3(w.x,relief(w)-position.y*aP.z*.09,w.y);`); };
     const m = this.materiau = mat(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }), 'terrain' + Q.id, s => {
       vtx(s); s.uniforms.uSolC = { value: c }; s.uniforms.uSolN = { value: no };
-      let f = s.fragmentShader; f = f.replace('#include <common>', '#include <common>\nvarying vec2 vXZ; precision highp sampler2DArray; uniform sampler2DArray uSolC,uSolN;\nvec3 gN; float gR,gAO;');
+      let f = s.fragmentShader; f = f.replace('#include <common>', '#include <common>\nvarying vec2 vXZ; precision highp sampler2DArray; uniform sampler2DArray uSolC,uSolN;\nvec3 gN; float gR,gAO,mbRef=0.;\n#define MB_REFLET\n');
       f = rem(f, '#include <map_fragment>', /* glsl */`
       vec4 nm=texture2D(uNorm,uvMonde(vXZ)); vec3 N0; N0.xz=nm.rg*2.-1.; N0.y=sqrt(max(1.-dot(N0.xz,N0.xz),.02)); N0=normalize(N0);
       vec4 b=bio(vXZ); float sec=nm.b, dr=nm.a*32., pente=length(N0.xz)/N0.y, alt=vMonde.y; float dist=length(vMonde-uCam);
@@ -38,16 +38,21 @@ export class Terrain {
         vec4 q=textureGrad(uSolN,vec3(u,float(l)),ux,uy); vec3 a=textureGrad(uSolC,vec3(u,float(l)),ux,uy).rgb; const mat2 ro=mat2(.8,.6,-.6,.8); vec2 v=ro*u*.17+.37; vec3 a2=textureGrad(uSolC,vec3(v,float(l)),ro*ux*.17,ro*uy*.17).rgb; float lo=smoothstep(12.,150.,dist);
         a=mix(a,a2*(.55+.9*dot(a,vec3(.33))/max(dot(a2,vec3(.33)),.02)*.5),.35+.4*lo); vec2 t=(q.xy*2.-1.)*(1.-.65*lo); hs[k]=w*(.35+q.z); cs[k]=a; ns[k]=ver?(aN.x>aN.z?vec3(0.,-t.y,t.x):vec3(t.x,-t.y,0.)):vec3(t.x,0.,-t.y); }
       float mx=max(hs[0],max(hs[1],hs[2]))-.16; for(int k=0;k<3;k++){float w=max(hs[k]-mx,0.);col+=cs[k]*w;acc+=ns[k]*w;sw+=w;} col/=sw;acc/=sw;
-      {float t4=(i1==4?w1:0.)+(i2==4?w2:0.)+(i3==4?w3:0.);t4/=w1+w2+w3;float lu=dot(col,vec3(.3,.5,.2));col=mix(col,mix(col,vec3(1.08,.92,.74)*lu,.62)*(.82+.35*n3.r),clamp(t4*1.4,0.,1.));float orn=smoothstep(.95,.45,abs(dr-1.0))*piste;col*=1.-.22*orn;} col*=.72+.56*n1.r*(.6+.8*n2.r);
+      {float t4=(i1==4?w1:0.)+(i2==4?w2:0.)+(i3==4?w3:0.);t4/=w1+w2+w3;float lu=dot(col,vec3(.3,.5,.2));col=mix(col,mix(col,vec3(1.08,.92,.74)*lu,.62)*(.82+.35*n3.r),clamp(t4*1.4,0.,1.));float orn=smoothstep(.95,.45,abs(dr-1.0))*piste;col*=1.-.22*orn;} col*=.74+.56*n1.r*(.6+.8*n2.r);
+      // routes de visite : enrobé clair, bords ensablés, fissures et reprises
+      float vis=piste*step(-480.,vXZ.x)*step(vXZ.x,700.)*step(-905.,vXZ.y)*step(vXZ.y,520.),enr=0.;
+      if(vis>.01){vec4 g1=texture2D(uBruit,vXZ*.173+n2.rg*.3),g2=texture(uSolN,vec3(mat2(.8,.6,-.6,.8)*vXZ*.83,6.));float g3=dot(texture(uSolC,vec3(mat2(.6,-.8,.8,.6)*vXZ*1.31,4.)).rgb,vec3(3.2));float bord=dr+(n3.r-.5)*.9+(g1.g-.5)*.35;enr=vis*smoothstep(2.95,2.62,bord);float gr=smoothstep(22.,3.,dist);vec3 e=vec3(.098,.093,.086)*(.80+.42*n2.g)*(.62+.38*g3)*(1.+(g1.b-.5)*.30);e=mix(e,e*vec3(1.28,1.12,.90),smoothstep(1.6,2.7,bord)*.8);
+        float rep=smoothstep(.70,.72,texture2D(uBruit,vXZ*.026+.6).r);e*=1.-.30*rep;float fi=abs(texture2D(uBruit,vXZ*.21).g-.5);e*=1.-.62*smoothstep(.010,.002,fi)*smoothstep(45.,8.,dist)*step(.45,n2.r);e*=1.-.16*smoothstep(.55,.15,abs(bord-1.05));
+        float fe=smoothstep(.70,.80,g1.r+(n3.b-.5)*.4)*smoothstep(1.4,2.8,bord);e=mix(e,vec3(.12,.075,.035)*(.5+g3),fe*.55);col=mix(col,e,enr);acc=mix(acc,vec3(g2.x*2.-1.,0.,1.-g2.y*2.)*.55*gr,enr);}
       {float cou=texture2D(uBruit,vec2((vXZ.x+vXZ.y)*.0042,vMonde.y*.0007)).g;float ver=smoothstep(.42,.62,cou+(n2.b-.5)*.5+(N0.y-.55)*.7)*roc;col=mix(col,vec3(.040,.072,.020)*(.6+1.1*n3.g),ver*.80);col*=1.-.30*roc*smoothstep(.45,.75,texture2D(uBruit,vec2((vXZ.x-vXZ.y)*.02,vMonde.y*.0016)).r);} float loin=smoothstep(140.,900.,dist);
       // vues lointaines : la canopée et l'herbe prennent leur vraie teinte
       col=mix(col,vec3(.030,.058,.016)*(.75+.7*n2.g+.5*(n3.r-.5)),foret*reste*loin*.88); col=mix(col,mix(vec3(.066,.090,.027),vec3(.138,.124,.050),se)*(.75+.5*n2.r),he*(.25+.45*loin)*(1.-piste));
       float mou=max(uMouille*.75,max(hum*.7,(1.-smoothstep(.15,1.3,alt))*(1.-roc*.4))); mou=max(mou,(1.-smoothstep(.1,1.2,alt-24.2))*step(.5,b.b)*.0); col*=1.-.42*mou; gR=mix(.96,.42,mou*mou*(.5+.5*acc.y)); gR=mix(gR,.88,roc*.6); gAO=mix(1.,.27,foret*(1.-loin)); 
-      float flq=uMouille*smoothstep(.60,.72,n2.a+(1.-pente*6.)*.12)*smoothstep(.12,.03,pente)*piste; col*=1.-.4*flq; gR=mix(gR,.06,flq); acc*=1.-flq;
-      {float lu=dot(col,vec3(.3,.6,.1));col=mix(vec3(lu),col,.80);}
+      {float plat=smoothstep(.11,.025,pente),k=max(piste,(1.-foret)*(1.-roc)*hum*.7)*plat*(1.-loin);if(k>.02){float cr=.045*smoothstep(.55,.0,abs(dr-1.05))*piste-(1.-k)*.30;vec2 fl=flaque(vXZ,cr,.24+uMouille*.72);float au=fl.y*k,ea=fl.x*k*smoothstep(150.,70.,dist);col*=1.-.42*au*(1.-mou);gR=mix(gR,.38,au*.7);col=mix(col,col*vec3(.62,.60,.55),ea);gR=mix(gR,.035,ea);acc*=1.-ea;N0=normalize(mix(N0,vec3(0.,1.,0.),ea));if(ea>.02){vec2 ri=rides(vXZ,dist);N0=normalize(N0+vec3(ri.x,0.,ri.y)*ea);}mbRef=ea;}}
+      {float lu=dot(col,vec3(.3,.6,.1));col=max(mix(vec3(lu),col,1.04),0.)*vec3(1.05,1.,.94);}
       gN=normalize(N0+acc*(1.35-.5*loin)); diffuseColor.rgb=col;`);
       f = rem(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=gR;'); f = rem(f, '#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);');
-      f = rem(f, '#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gAO*mix(vec3(1.14,1.06,.62),vec3(1.),gAO); reflectedLight.indirectSpecular*=gAO*gAO*smoothstep(1.,.3,gR);'); s.fragmentShader = f;
+      f = rem(f, '#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gAO*mix(vec3(1.14,1.06,.62),vec3(1.),gAO); reflectedLight.indirectSpecular*=mix(gAO*gAO*smoothstep(1.,.3,gR),1.,mbRef);'); s.fragmentShader = f;
     }, { MB_OMBRE_LOIN: '(1.-.72*smoothstep(.25,.6,texture2D(uBio,(vMonde.xz+uVersSoleil.xz*9.+4096.)/8192.).r))' });
     this.mesh = new THREE.Mesh(geo, m); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.groupe.add(this.mesh);
     // bornes verticales par nœud

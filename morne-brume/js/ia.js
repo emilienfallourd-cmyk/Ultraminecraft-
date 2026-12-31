@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { G, Q, haut, normale, clamp, lerp, smooth, angle, amorti, alea, eau, biome, ile } from './base.js';
 import { Espece, Corps, FICHES } from './ossature.js';
 const V = THREE.Vector3;
-const PEUPLE = { cornes: [['tricera', 6], ['ankylo', 3]], lac: [['spino', 1]], vents: [['galli', 13]], plaques: [['stego', 5]], roi: [['trex', 1]], combe: [['utah', 4]], geants: [['brachio', 4], ['para', 8]] };
+const PEUPLE = { cornes: [['stego', 4], ['ankylo', 4]], lac: [['spino', 1]], vents: [['galli', 13], ['para', 5]], plaques: [['tricera', 5], ['stego', 3], ['para', 7]], roi: [['trex', 1]], combe: [['utah', 4]], geants: [['brachio', 4]] };
 const RAYON = { trex: 2.4, tricera: 1.7, brachio: 3.2, para: 1.5, stego: 1.6, ankylo: 1.7, spino: 2.6, utah: 1, galli: .8, compso: .22 };
 const PRED = new Set(['trex', 'spino', 'utah']);
 export class Faune {
@@ -13,8 +13,8 @@ export class Faune {
   point(o, R, k = .78, humide = 0) { let b = null, bs = -1e9; for (let i = 0; i < 9; i++) { const a = R() * 6.283, r = this.rayonEnclos(o, a) * k * Math.sqrt(R()), x = o.x + Math.cos(a) * r, z = o.y + Math.sin(a) * r, y = haut(x, z); if (y < 1.2) continue; const pr = eau(x, z) - y; let s = -biome(x, z, 0) * 3 - Math.max(0, pr) * 4 - normale(x, z, _n, 6).y * -3 + R(); if (humide) s += pr > -1.2 && pr < .4 ? 6 : 0; if (s > bs) { bs = s; b = new V(x, y, z); } } return b || new V(o.x, haut(o.x, o.y), o.y); }
   semer() {
     const R = this.R; for (const o of this.monde.enclos) for (const [id, n] of PEUPLE[o.id]) { const c = this.point(o, R, .45), chef = { but: c.clone(), t: 0 }; for (let i = 0; i < n; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * (6 + n * 3) * (id === 'brachio' ? 2 : 1); const p = new V(c.x + Math.cos(a) * d, 0, c.z + Math.sin(a) * d); if (!this.dedans(o, p.x, p.z, 14)) p.copy(c); this.B.push(this.bete(id, p, o, chef, .86 + .2 * R() * (i ? 1 : 1.1))); } }
-    const P = ile.plan.pads; for (const [n, k] of [['station', 5], ['camp', 4], ['nurserie', 4]]) { const p = P[n], chef = { but: new V(p.x + 40, 0, p.y - 50), t: 0 }; for (let i = 0; i < k; i++) this.B.push(this.bete('compso', new V(chef.but.x + R() * 6, 0, chef.but.z + R() * 6), null, chef, .85 + R() * .3)); }
-    for (let i = 0; i < 9; i++) { const c = i < 5 ? [-760, -2660, 95] : [-1130, 60, 560]; this.B.push({ id: 'ptera', f: FICHES.ptera, vol: true, c, r: 60 + R() * 150, a: R() * 6.283, h: c[2] + R() * 60 - 20, s: R() < .5 ? 1 : -1, pos: new V(c[0], c[2], c[1]), cap: 0, v: 9, ech: .85 + R() * .25, k: R(), cri: R() * 30, etat: 'vol' }); }
+    const P = ile.plan.pads; for (const [n, k] of [['combe', 4], ['port', 4], ['belvedere', 4]]) { const p = P[n], chef = { but: new V(p.x + 40, 0, p.y - 50), t: 0 }; for (let i = 0; i < k; i++) this.B.push(this.bete('compso', new V(chef.but.x + R() * 6, 0, chef.but.z + R() * 6), null, chef, .85 + R() * .3)); }
+    for (let i = 0; i < 9; i++) { const c = i < 4 ? [-760, -2660, 95] : i < 7 ? [170, -1100, 130] : [-1130, 60, 560]; this.B.push({ id: 'ptera', f: FICHES.ptera, vol: true, c, r: 60 + R() * 150, a: R() * 6.283, h: c[2] + R() * 60 - 20, s: R() < .5 ? 1 : -1, pos: new V(c[0], c[2], c[1]), cap: 0, v: 9, ech: .85 + R() * .25, k: R(), cri: R() * 30, etat: 'vol' }); }
   }
   bete(id, pos, o, chef, ech) { pos.y = haut(pos.x, pos.z); return { id, f: FICHES[id], o, chef, pos, cap: this.R() * 6.283, v: 0, vc: 0, capC: 0, ech, etat: 'repos', t: this.R() * 8, k: this.R(), cri: 5 + this.R() * 40, r: (RAYON[id] || 1) * ech, but: null, peur: 0, alerte: 0, faim: this.R(), pv: 100, dx: 0, dz: 0 }; }
   async espece(id) { return this.charge_[id] ||= new Espece(id).charge().then(e => this.esp[id] = e); }

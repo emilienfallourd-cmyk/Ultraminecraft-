@@ -189,6 +189,37 @@ class Tree:
                 q=2*math.pi*k/sides;r=rs[i]*(1 if flare is None else flare(q,pts[i][1]));e=a*math.cos(q)+b*math.sin(q);s.bv.append(pts[i]+e*r);s.bn.append(e);s.buv.append((k/sides*max(round(rs[0]*2.4),1),L*.35*vs));s.bw.append((sway*(i/(m-1)) if sway else 0.,0.))
         for i in range(m-1):
             for k in range(sides): a=i0+i*(sides+1)+k;s.bf+=[(a,a+1,a+sides+1),(a+1,a+sides+2,a+sides+1)]
+    def feuille(s,cell,p,d,no,L,W,sway=.5,seg=4,droop=0.,pli=.35,ph=None,torsion=0.):
+        """grande feuille : trois rangs de sommets, pliee en V le long de la nervure, arquee par son poids"""
+        x0,y0,x1,y1=UV[cell];p=np.array(p,float);d=np.array(d,float);d/=np.linalg.norm(d);sd=np.cross(d,no);sd/=np.linalg.norm(sd)+1e-9;i0=len(s.v);ph=R.random() if ph is None else ph;c=p.copy();t_=d.copy();pas=L/seg
+        for i in range(seg+1):
+            t=i/seg;up=np.cross(sd,t_);up/=np.linalg.norm(up)+1e-9
+            if up[1]<0 and no[1]>0 and i==0: up=-up
+            q=torsion*t;sr=sd*math.cos(q)+up*math.sin(q);ur=up*math.cos(q)-sd*math.sin(q);w=W*.5
+            for e in (-1,0,1):
+                k=pli*(.55+.45*t);v=c+sr*w*e*math.cos(k)-ur*abs(e)*w*math.sin(k);n=ur*math.cos(k)+sr*e*math.sin(k)*1.;n/=np.linalg.norm(n);s.v.append(v);s.n.append(n);s.uv.append((x0+(x1-x0)*(e*.5+.5),y1-(y1-y0)*t));s.w.append((sway*(.30+.70*t),ph))
+            t_=t_+np.array([0,-1,0])*droop*2/seg*(.35+t);t_/=np.linalg.norm(t_);c=c+t_*pas
+        for i in range(seg):
+            a=i0+3*i
+            for k in (0,1): s.f+=[(a+k,a+k+1,a+k+3),(a+k+1,a+k+4,a+k+3)]
+    def palme(s,p,d,no,L,nf=36,lf=.62,droop=.55,sway=.8,ph=0.,chute=.5):
+        """palme veritable : rachis arque et folioles separees, chacune pliee vers le bas"""
+        x0,y0,x1,y1=UV['bananier'];p=np.array(p,float);d=np.array(d,float);d/=np.linalg.norm(d);sd=np.cross(d,no);sd/=np.linalg.norm(sd)+1e-9;c=p.copy();t_=d.copy();m=40;C=[];D=[]
+        for i in range(m+1): C.append(c.copy());D.append(t_.copy());c=c+t_*L/m;t_=t_+np.array([0,-1,0])*droop*2/m*(.25+i/m);t_/=np.linalg.norm(t_)
+        rx=[C[k] for k in range(0,m+1,8)];i0=len(s.v)
+        for k in range(0,m+1,5):
+            w=.045*(1-.85*k/m)*L/4.6;tt=D[k];up=np.cross(sd,tt);n=up*(1 if up[1]>0 else -1)
+            for e in (-1,1): s.v.append(C[k]+sd*w*e);s.n.append(n);s.uv.append((x0+(x1-x0)*(.5+.02*e),y1-(y1-y0)*(.10+.12*k/m)));s.w.append((sway*(.3+.7*k/m),ph))
+        for k in range(m//5): a=i0+2*k;s.f+=[(a,a+1,a+2),(a+1,a+3,a+2)]
+        for i in range(nf):
+            t=.14+.86*i/(nf-1);k=min(int(t*m),m);tt=D[k];up=np.cross(sd,tt);up*=1 if up[1]>0 else -1;lg=lf*L/4.6*math.sin(min(t*1.25+.22,1.)*math.pi*.5)*(1-max(t-.62,0)*1.75)*1.45
+            for sg in (-1,1):
+                a=math.radians(30+30*t+R.normal(0,4));dd=sd*sg*math.cos(a)+tt*math.sin(a)+up*(.30-.25*t);dd/=np.linalg.norm(dd);l=lg*R.uniform(.88,1.08);w=.030*L/4.6*R.uniform(.9,1.25);b=C[k];j=len(s.v);vv=R.uniform(.22,.5);uu=R.uniform(.25,.62);cr=np.cross(dd,up);cr/=np.linalg.norm(cr)+1e-9;q=b.copy();g=dd.copy()
+                for z,(lu,ww) in enumerate(((0,.55),(.42,1.),(.76,.72),(1.,.06))):
+                    n=np.cross(g,cr);n*=1 if np.dot(n,up)>0 else -1;n=n/np.linalg.norm(n)+up*.25+sd*sg*.18;n/=np.linalg.norm(n)
+                    for e in (-1,1): s.v.append(q+cr*w*ww*e);s.n.append(n);s.uv.append((x0+(x1-x0)*(uu+.05*e),y1-(y1-y0)*(vv+.34*lu)));s.w.append((min(sway*(.3+.7*t)+.12*lu,1.),ph))
+                    if z<3: g=g+np.array([0,-1,0])*chute*(.35+lu)*(.8+.5*t);g/=np.linalg.norm(g);q=q+g*l*((.42,.34,.24)[z])
+                for z in range(3): a_=j+2*z;s.f+=[(a_,a_+1,a_+2),(a_+1,a_+3,a_+2)]
     def card(s,cell,p,d,no,L,W,sway=.5,seg=1,droop=0.,cen=None,ph=None,v0=0.,v1=1.):
         """carte texturee : base p, direction d, normale no"""
         x0,y0,x1,y1=UV[cell];p=np.array(p,float);d=np.array(d,float);d/=np.linalg.norm(d);sd=np.cross(d,no);sd/=np.linalg.norm(sd)+1e-9;up=np.cross(sd,d);i0=len(s.v);ph=R.random() if ph is None else ph
@@ -238,14 +269,18 @@ def bamboo(n,H,lod=0,seed=1):
     return T
 def palm(H,lean,n,lod=0,seed=1,fr=4.6):
     global R;R=np.random.default_rng(seed);T=Tree();ys=np.linspace(0,1,9 if lod==0 else 4);P=[(lean*H*(t**1.8),H*t,lean*.3*H*math.sin(t*2)) for t in ys];T.tube(P,[.24*(1-.42*t)+.16*math.exp(-t*22) for t in ys],9 if lod==0 else 5,.55,2.2);top=np.array(P[-1])
-    for i in range(n if lod==0 else n*3//4):
-        a=i*2.39996;e=1.05-1.75*(i/n)**1.05;d=np.array([math.cos(a)*math.cos(e),math.sin(e),math.sin(a)*math.cos(e)]);no=np.array([-math.cos(a)*math.sin(e),math.cos(e),-math.sin(a)*math.sin(e)]);T.card('palme',top+d*.12,d,no,fr*R.uniform(.86,1.06),fr*.40,1.,3 if lod==0 else 2,.34+.15*R.random(),ph=(i*.37)%1)
-        if lod==0 and i%2: sdv=np.cross(d,no);T.card('palme',top+d*.12,d,no*.75+sdv*.66,fr*.96,fr*.34,1.,3,.36,ph=(i*.37)%1)
+    m=n+4 if lod==0 else n*3//4
+    for i in range(m):
+        u=i/m;a=i*2.39996+R.normal(0,.10);e=1.28-1.95*u**1.15+R.normal(0,.07);d=np.array([math.cos(a)*math.cos(e),math.sin(e),math.sin(a)*math.cos(e)]);no=np.array([-math.cos(a)*math.sin(e),math.cos(e),-math.sin(a)*math.sin(e)]);l=fr*R.uniform(.88,1.08)*(1-.12*(u>.85));dr=.42+.42*u+R.uniform(-.06,.10);b=top+d*.10+np.array([0,.12-.22*u,0])
+        if lod==0: T.palme(b,d,no,l,40,.62,dr,.95,(i*.37)%1,.34+.25*u)
+        else: T.feuille('palme',b,d,no,l,l*.42,1.,5,dr*1.0,.62,ph=(i*.37)%1)
+    if lod==0: # noix et gaines
+        for i in range(7): a=i*2.4;c=top+np.array([math.cos(a)*.26,-.22-.10*(i%3),math.sin(a)*.26]);T.tube([c+[0,.13,0],c+[0,.09,0],c,c-[0,.10,0],c-[0,.13,0]],[.01,.085,.12,.08,.01],7,.55,3.)
     return T
 def treefern(H,n,lod=0,seed=1):
     global R;R=np.random.default_rng(seed);T=Tree();P=[(.12*math.sin(t*3),H*t,.1*math.sin(t*2)) for t in np.linspace(0,1,6 if lod==0 else 3)];T.tube(P,[.20,.15,.13,.13,.15,.17] if lod==0 else [.18,.13,.16],8 if lod==0 else 4,.3,2.5);top=np.array(P[-1])
     for i in range(n):
-        a=i*2.39996;e=.75-1.05*(i/n);d=np.array([math.cos(a)*math.cos(e),math.sin(e),math.sin(a)*math.cos(e)]);no=np.array([-math.cos(a)*math.sin(e),math.cos(e),-math.sin(a)*math.sin(e)]);L=2.7*R.uniform(.85,1.08);T.card('fougarb',top,d,no,L,L*.56,.9,4 if lod==0 else 2,.30+.12*R.random())
+        a=i*2.39996;e=.75-1.05*(i/n);d=np.array([math.cos(a)*math.cos(e),math.sin(e),math.sin(a)*math.cos(e)]);no=np.array([-math.cos(a)*math.sin(e),math.cos(e),-math.sin(a)*math.sin(e)]);L=2.7*R.uniform(.85,1.08);T.feuille('fougarb',top,d,no,L,L*.60,.9,7 if lod==0 else 3,.62+.25*R.random(),.40,ph=(i*.37)%1,torsion=R.normal(0,.22))
     return T
 def arauc(H,lod=0,seed=1):
     global R;R=np.random.default_rng(seed);T=Tree();T.tube([(0,H*t,0) for t in np.linspace(0,1,8 if lod==0 else 4)],[.55*(1-.93*t)+.03 for t in np.linspace(0,1,8 if lod==0 else 4)],10 if lod==0 else 5,.25);nw=17 if lod==0 else 10
@@ -263,7 +298,7 @@ def rosette(cell,n,L,W,e0,e1,droop,seg=3,h=0.,seed=1,stem=None,jit=.12):
     global R;R=np.random.default_rng(seed);T=Tree()
     if stem: T.tube([(0,0,0),(0,h*.5,0),(0,h,0)],[stem*1.15,stem,stem*.95],7,.1,2.)
     for i in range(n):
-        a=i*2.39996+R.normal(0,.1);e=e0+(e1-e0)*(i/max(n-1,1))+R.normal(0,jit);d=np.array([math.cos(a)*math.cos(e),math.sin(e),math.sin(a)*math.cos(e)]);no=np.array([-math.cos(a)*math.sin(e),math.cos(e),-math.sin(a)*math.sin(e)]);l=L*R.uniform(.75,1.1);T.card(cell,(R.normal(0,.05),h,R.normal(0,.05)),d,no,l,l*W,.8,seg,droop*R.uniform(.7,1.3))
+        a=i*2.39996+R.normal(0,.1);e=e0+(e1-e0)*(i/max(n-1,1))+R.normal(0,jit);d=np.array([math.cos(a)*math.cos(e),math.sin(e),math.sin(a)*math.cos(e)]);no=np.array([-math.cos(a)*math.sin(e),math.cos(e),-math.sin(a)*math.sin(e)]);l=L*R.uniform(.75,1.1);T.feuille(cell,(R.normal(0,.05),h,R.normal(0,.05)),d,no,l,l*W,.8,seg+2,droop*R.uniform(.9,1.7),{'fougere':.38,'bananier':.42,'cycas':.55}.get(cell,.22),ph=(i*.37)%1,torsion=R.normal(0,.30))
     return T
 def bush(cell,n,r,h,cs,seed=1):
     global R;R=np.random.default_rng(seed);T=Tree()
@@ -274,13 +309,13 @@ def touffe(cell,tiges,L,W,h,e0,e1,droop,larg,seed=1,seg=2):
     global R;R=np.random.default_rng(seed);T=Tree()
     for i in range(tiges):
         a=i*2.39996+R.normal(0,.2);b=np.array([math.cos(a),0,math.sin(a)]);p=b*R.uniform(.02,.16);u=(i+.5)/tiges;hh=h*R.uniform(.75,1.15)*(1.12-.55*u);v=b*(.30+.75*u)+np.array([0,1.,0]);v/=np.linalg.norm(v);q=p+v*hh
-        T.card('canne',p-[0,.05,0],v,np.cross(v,[-b[2],0,b[0]]),hh*1.04,.055,.5,2,.0,ph=(i*.37)%1);e=e0+(e1-e0)*u+R.normal(0,.12);d=b*math.cos(e)+np.array([0,math.sin(e),0]);no=np.array([0,math.cos(e),0])-b*math.sin(e)+R.normal(0,.12,3);l=L*R.uniform(.78,1.12);T.card(cell,q-d*l*larg,d,no,l,l*W,.8,seg,droop*R.uniform(.7,1.3),ph=(i*.37)%1)
+        T.card('canne',p-[0,.05,0],v,np.cross(v,[-b[2],0,b[0]]),hh*1.04,.055,.5,2,.0,ph=(i*.37)%1);e=e0+(e1-e0)*u+R.normal(0,.12);d=b*math.cos(e)+np.array([0,math.sin(e),0]);no=np.array([0,math.cos(e),0])-b*math.sin(e)+R.normal(0,.12,3);l=L*R.uniform(.78,1.12);T.feuille(cell,q-d*l*larg,d,no,l,l*W,.8,seg+2,droop*R.uniform(.8,1.6),.20,ph=(i*.37)%1,torsion=R.normal(0,.2))
     return T
 def heliconia(seed=1):
     global R;R=np.random.default_rng(seed);T=Tree()
     for k in range(7):
         a=k*2.39996;o=np.array([math.cos(a),0,math.sin(a)])*.16*k**.6
-        for i in range(3): q=a+i*2.1+R.normal(0,.3);e=1.42-.26*i+R.normal(0,.07);d=np.array([math.cos(q)*math.cos(e),math.sin(e),math.sin(q)*math.cos(e)]);no=np.array([-math.cos(q)*math.sin(e),math.cos(e),-math.sin(q)*math.sin(e)]);l=2.35*R.uniform(.72,1.1);T.card('bananier',o,d,no,l,l*.24,.7,3,.24*R.uniform(.6,1.4),ph=(k*.31)%1)
+        for i in range(3): q=a+i*2.1+R.normal(0,.3);e=1.42-.26*i+R.normal(0,.07);d=np.array([math.cos(q)*math.cos(e),math.sin(e),math.sin(q)*math.cos(e)]);no=np.array([-math.cos(q)*math.sin(e),math.cos(e),-math.sin(q)*math.sin(e)]);l=2.35*R.uniform(.72,1.1);T.feuille('bananier',o,d,no,l,l*.26,.7,6,.42*R.uniform(.6,1.5),.40,ph=(k*.31)%1,torsion=R.normal(0,.4))
     return T
 def tapis(seed=1):
     global R;R=np.random.default_rng(seed);T=Tree()
@@ -294,10 +329,20 @@ def grass(seed=1):
     global R;R=np.random.default_rng(seed);T=Tree()
     for i in range(3): a=math.pi*i/3+.3;T.card('herbes',(0,-.03,0),(0,1,0),(math.sin(a),0,math.cos(a)),1.,1.9,1.,1,0,cen=np.array([0,-3.,0]))
     return T
+def brins(seed=1):
+    """touffe d'herbe : brins veritables, effiles et courbes"""
+    global R;R=np.random.default_rng(seed);T=Tree();x0,y0,x1,y1=UV['bananier']
+    for i in range(15):
+        a=R.uniform(0,6.283);p=np.array([math.cos(a),0,math.sin(a)])*R.uniform(.02,.46);b=R.uniform(0,6.283);o=np.array([math.cos(b),0,math.sin(b)]);h=R.uniform(.5,1.05);cb=R.uniform(.15,.75);w=R.uniform(.0045,.0085);sd=np.array([-o[2],0,o[0]]);j=len(T.v);vv=R.uniform(.2,.5);uu=R.uniform(.2,.4)
+        for z,(t,ww) in enumerate(((0,.8),(.5,1.),(1.,0.))):
+            c=p+o*cb*h*t*t+np.array([0,h*(t-.18*cb*t*t),0])-[0,.03*(z==0),0]
+            for e in ((-1,1) if ww else (0,)): T.v.append(c+sd*w*ww*e);T.n.append(np.array([0,1.,0]));T.uv.append((x0+(x1-x0)*(uu+.06*e),y1-(y1-y0)*(vv+.3*t)));T.w.append((t,(i*.37)%1))
+        T.f+=[(j,j+1,j+2),(j+1,j+3,j+2),(j+2,j+3,j+4)]
+    return T
 DEF=[ # nom, constructeur(lod), rayon imposteur
  ('kapok1',lambda l:big_tree(27,9.5,'kapok',7,.62,1.0,330,3.3,.72,l,8,.55,1)),('kapok2',lambda l:big_tree(22,8,'ficus',6,.75,.8,320,2.9,.62,l,7,.42,2)),('ficus',lambda l:big_tree(15,7,'ficus',7,.95,.6,280,2.6,.55,l,9,.30,3)),('albizia',lambda l:big_tree(15,10.5,'albizia',7,.34,.35,260,3.4,.46,l,0,.45,4)),
  ('sousbois',lambda l:big_tree(8.5,3.6,'kapok',5,.95,.0,110,1.9,.17,l,0,.32,5)),('coco1',lambda l:palm(12.5,.22,22,l,6)),('coco2',lambda l:palm(9.5,.34,20,l,7,4.3)),('fougarb',lambda l:treefern(4.8,19 if l==0 else 12,l,8)),('araucaria',lambda l:arauc(26,l,9)),('bambou',lambda l:bamboo(17,11.5,l,10)),('etrangleur',lambda l:big_tree(33,12.5,'ficus',8,.60,1.5,400,3.7,1.02,l,12,.46,11,26,12))]
-SHR=[('fougere',lambda:rosette('fougere',13,1.35,.50,1.15,.30,.45,3,0,1)),('monstera',lambda:rosette('monstera',15,1.25,.76,1.2,.35,.30,2,0,2)),('bananier',lambda:rosette('bananier',11,2.7,.33,1.35,.45,.42,4,1.3,3,.13)),('cycas',lambda:rosette('cycas',22,1.5,.30,1.2,.05,.28,3,.7,4,.20)),('buisson',lambda:bush('ficus',26,1.25,1.5,1.15,5)),('fleurs',lambda:bush('fleurs',24,1.0,1.4,1.05,6)),('herbe',lambda:grass(7)),('heliconia',lambda:heliconia(8)),('alocasia',lambda:touffe('alocasia',11,1.05,.80,1.05,-.15,-.55,.22,.25,9)),('eventail',lambda:touffe('eventail',13,1.15,1.05,1.25,.95,-.25,.16,.0,10)),('tapis',lambda:tapis(11)),('gaulis',lambda:gaulis(4.4,12))]
+SHR=[('fougere',lambda:rosette('fougere',13,1.35,.50,1.15,.30,.45,3,0,1)),('monstera',lambda:rosette('monstera',15,1.25,.76,1.2,.35,.30,2,0,2)),('bananier',lambda:rosette('bananier',11,2.7,.33,1.35,.45,.42,4,1.3,3,.13)),('cycas',lambda:rosette('cycas',22,1.5,.30,1.2,.05,.28,3,.7,4,.20)),('buisson',lambda:bush('ficus',26,1.25,1.5,1.15,5)),('fleurs',lambda:bush('fleurs',24,1.0,1.4,1.05,6)),('herbe',lambda:grass(7)),('heliconia',lambda:heliconia(8)),('alocasia',lambda:touffe('alocasia',11,1.05,.80,1.05,-.15,-.55,.22,.25,9)),('eventail',lambda:touffe('eventail',13,1.15,1.05,1.25,.95,-.25,.16,.0,10)),('tapis',lambda:tapis(11)),('gaulis',lambda:gaulis(4.4,12)),('brins',lambda:brins(13))]
 @njit(fastmath=True)
 def rtex(V,F,N,UV,tex,W,H,buf,zb,cut,bark):
     S=tex.shape[0]

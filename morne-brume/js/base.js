@@ -12,11 +12,13 @@ export const hash2 = (x, y, s = 0) => { let h = Math.imul(x | 0, 374761393) + Ma
 // ---------- qualité
 const tactile = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && !matchMedia('(pointer:fine)').matches;
 const NIVEAUX = {
-  bas: { nom: 'Économe', echelle: .7, dprMax: 1.1, ombre: 1024, portee: [22, 85], tex: 512, dinoTex: 1, ciel: 768, pas: 14, msaa: 0, ao: false, vol: 0, rayons: false, ssr: false, herbe: [72, .62], herbeLoin: 0, arbres: [26, 85, 900], dens: .55, plantes: 42, grille: 16, lod: 1.9, traine: 90 },
-  moyen: { nom: 'Équilibré', echelle: .85, dprMax: 1.5, ombre: 1536, portee: [26, 120], tex: 1024, dinoTex: 1, ciel: 1024, pas: 20, msaa: 0, ao: true, vol: 6, rayons: true, ssr: false, herbe: [96, .56], herbeLoin: 60, arbres: [34, 120, 1600], dens: .8, plantes: 60, grille: 24, lod: 2.2, traine: 130 },
-  haut: { nom: 'Élevé', echelle: 1, dprMax: 1.5, ombre: 2048, portee: [30, 170], tex: 1024, dinoTex: 2, ciel: 1536, pas: 28, msaa: 4, ao: true, vol: 14, rayons: true, ssr: true, herbe: [150, .48], herbeLoin: 110, arbres: [48, 170, 2600], dens: 1, plantes: 90, grille: 32, lod: 2.4, traine: 180 },
-  ultra: { nom: 'Cinéma', echelle: 1, dprMax: 2, ombre: 4096, portee: [36, 230], tex: 1024, dinoTex: 2, ciel: 2048, pas: 40, msaa: 4, ao: true, vol: 22, rayons: true, ssr: true, herbe: [200, .44], herbeLoin: 150, arbres: [65, 230, 3600], dens: 1, plantes: 120, grille: 32, lod: 3.2, traine: 260 },
+  bas: { nom: 'Économe', echelle: .7, dprMax: 1.1, ombre: 1024, portee: [22, 85], tex: 512, dinoTex: 1, ciel: 1024, pano: 1024, msaa: 0, ao: false, vol: 0, rayons: false, ssr: false, herbe: [72, .62], herbeLoin: 0, arbres: [26, 85, 900], dens: .55, plantes: 42, grille: 16, lod: 1.9, traine: 90 },
+  moyen: { nom: 'Équilibré', echelle: .85, dprMax: 1.5, ombre: 1536, portee: [26, 120], tex: 1024, dinoTex: 1, ciel: 1536, pano: 2048, msaa: 0, ao: true, vol: 6, rayons: true, ssr: false, herbe: [96, .56], herbeLoin: 60, arbres: [34, 120, 1600], dens: .8, plantes: 60, grille: 24, lod: 2.2, traine: 130 },
+  haut: { nom: 'Élevé', echelle: 1, dprMax: 1.5, ombre: 2048, portee: [30, 170], tex: 1024, dinoTex: 2, ciel: 2560, pano: 4096, msaa: 4, ao: true, vol: 14, rayons: true, ssr: true, brins: 96, herbe: [150, .48], herbeLoin: 110, arbres: [48, 170, 2600], dens: 1, plantes: 90, grille: 32, lod: 2.4, traine: 180 },
+  ultra: { nom: 'Cinéma', echelle: 1, dprMax: 2, ombre: 4096, portee: [36, 230], tex: 1024, dinoTex: 2, ciel: 4096, pano: 4096, msaa: 4, ao: true, vol: 22, rayons: true, ssr: true, brins: 130, herbe: [200, .44], herbeLoin: 150, arbres: [65, 230, 3600], dens: 1, plantes: 120, grille: 32, lod: 3.2, traine: 260 },
 };
+/** zone des bâtiments couverte par le masque des sols construits : x0, z0, côté */
+export const ZONE = [-420, -960, 1536];
 export const lire = k => { try { return localStorage.getItem(k); } catch { return null; } };
 export const ecrire = (k, v) => { try { localStorage.setItem(k, v); } catch { /* stockage indisponible */ } };
 const demande = new URLSearchParams(location.search).get('q') || lire('mb-qualite');
@@ -29,14 +31,14 @@ export const G = {
   uTemps: { value: 0 }, uSoleil: { value: new THREE.Vector3(.4, .7, .3) }, uCouleurSoleil: { value: new THREE.Color(1, 1, 1) }, uVersSoleil: { value: new THREE.Vector3(.4, .7, .3) },
   uHaut: { value: null }, uNorm: { value: null }, uBio: { value: null }, uOmbreMonde: { value: null }, uBruit: { value: null }, uEnvEq: { value: null },
   uVent: { value: new THREE.Vector3(.8, .6, .5) }, uCam: { value: new THREE.Vector3() }, uBrume: { value: new THREE.Vector4(.00011, .0007, .012, 0) }, uPluie: { value: 0 }, uMouille: { value: 0 }, uJour: { value: 1 },
-  uPortee: { value: new THREE.Vector2(...Q.portee) }, uJoueur: { value: new THREE.Vector3() }, uForet: { value: 0 },
+  uPortee: { value: new THREE.Vector2(...Q.portee) }, uJoueur: { value: new THREE.Vector3() }, uForet: { value: 0 }, uEclair: { value: 0 }, uMasque: { value: null },
 };
 // ---------- morceaux de shader globaux
 const C = THREE.ShaderChunk;
 export const COMMUN = /* glsl */`
 #ifndef MB_COMMUN
 #define MB_COMMUN
-uniform float uTemps,uPluie,uMouille,uJour,uForet; uniform vec3 uSoleil,uCouleurSoleil,uVersSoleil,uVent,uCam,uJoueur; uniform vec4 uBrume; uniform vec2 uPortee;
+uniform float uTemps,uPluie,uMouille,uJour,uForet,uEclair; uniform vec3 uSoleil,uCouleurSoleil,uVersSoleil,uVent,uCam,uJoueur; uniform vec4 uBrume; uniform vec2 uPortee;
 uniform highp sampler2D uHaut; uniform sampler2D uNorm,uBio,uOmbreMonde,uBruit,uEnvEq;
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -52,6 +54,9 @@ float ombreMonde(vec3 p){vec2 s=texture2D(uOmbreMonde,(p.xz+${DEMI}.)/${TAILLE}.
 vec3 brumeAir(vec3 c,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 r=v/max(d,.001);float b=uBrume.z;float k=abs(r.y)<1e-3?1.:(1.-exp(-b*r.y*d))/(b*r.y*d);
  float od=d*uBrume.x+uBrume.y*exp(-b*max(uCam.y,0.))*d*k*(1.-exp(-d*.006));float t=exp(-od);float mu=max(dot(r,uVersSoleil),0.);
  vec3 f=cielFlou(r)*.86+uCouleurSoleil*(.012*pow(mu,6.)+.03*pow(mu,48.))*uJour;f*=mix(1.,.16+.84*(1.-exp(-d*.007)),uForet);return mix(f,c,vec3(pow(t,.92),t,pow(t,1.10)));}
+// flaques : l'eau se retire vers les creux ; x = eau libre, y = auréole mouillée
+vec2 flaque(vec2 p,float creux,float w){float a=texture2D(uBruit,p*.043).r*.55+texture2D(uBruit,p*.137+.37).r*.33+texture2D(uBruit,p*.61+.7).g*.12+creux;float s=mix(.93,.475,sqrt(clamp(w,0.,1.)));return vec2(smoothstep(s,s+.022,a),smoothstep(s-.13,s+.01,a));}
+vec2 rides(vec2 p,float d){vec2 g=vec2(texture2D(uBruit,p*.9+uTemps*.03).r-.5,texture2D(uBruit,p*.9-uTemps*.027+.5).r-.5)*.012;if(uPluie>.03&&d<34.)for(int k=0;k<2;k++){vec2 c=p*(3.1+float(k)*1.7),i=floor(c),o=h22(i+float(k)*37.);float a=fract(uTemps*(1.1+o.y*.5)+o.x);vec2 r=fract(c)-.5-(o-.5)*.45;float l=length(r);g+=normalize(r+1e-4)*sin((l-a*.45)*46.)*exp(-abs(l-a*.45)*26.)*(1.-a)*.16*uPluie*smoothstep(34.,14.,d);}return g;}
 vec3 ventDepl(vec3 p,float w,float ph){float g=texture2D(uBruit,p.xz*.0065-uVent.xy*uTemps*.022).g;float a=(g-.35)*2.2*uVent.z;float s=sin(uTemps*(1.7+ph*1.6)+ph*40.+dot(p.xz,vec2(.21,.17)));
  float f=sin(uTemps*(6.+ph*5.)+ph*91.)*.18;return vec3(uVent.x,0.,uVent.y)*(a*.8+s*.22*(.35+a)+f*.25*(.3+a))*w+vec3(0.,-1.,0.)*(abs(a)*.18+f*.4*(.2+a))*w;}
 #endif
@@ -59,7 +64,7 @@ vec3 ventDepl(vec3 p,float w,float ph){float g=texture2D(uBruit,p.xz*.0065-uVent
 C.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vMonde;\n#endif';
 C.fog_vertex = '#ifdef USE_FOG\n vec4 mbP=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n mbP=instanceMatrix*mbP;\n#endif\n vMonde=(modelMatrix*mbP).xyz;\n#endif';
 C.fog_pars_fragment = '#ifdef USE_FOG\n varying vec3 vMonde;\n uniform vec3 fogColor;\n' + '#endif';
-C.fog_fragment = '#ifdef USE_FOG\n gl_FragColor.rgb=brumeAir(gl_FragColor.rgb,vMonde);\n#endif';
+C.fog_fragment = '#ifdef USE_FOG\n gl_FragColor.rgb=brumeAir(gl_FragColor.rgb,vMonde);\n#ifdef MB_REFLET\n gl_FragColor.a=1.-clamp(mbRef,0.,1.)*.92;\n#endif\n#endif';
 // lumière directionnelle : 1 seul soleil, 2 cascades + ombre du relief
 {
   const s = C.lights_fragment_begin, a = s.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), b = s.indexOf('#pragma unroll_loop_end', a), e = s.indexOf('#endif', b) + 6;

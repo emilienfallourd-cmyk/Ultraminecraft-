@@ -1,7 +1,7 @@
 // Interface : affichage en jeu, panneaux, commandes tactiles
 import { G, Q, ile, haut, clamp, lerp, lire, ecrire, racine } from './base.js';
 import { FICHES } from './ossature.js';
-import { NOTES, EQUIPE } from './missions.js';
+import { NOTES, EQUIPE } from './histoire.js';
 const $ = s => document.querySelector(s), el = (t, o = {}, ...c) => { const e = document.createElement(t); for (const k in o) k === 'on' ? e.addEventListener('click', o.on) : k in e ? e[k] = o[k] : e.setAttribute(k, o[k]); e.append(...c); return e; };
 const ORDRE = ['trex', 'spino', 'utah', 'brachio', 'para', 'tricera', 'stego', 'ankylo', 'galli', 'compso', 'ptera'];
 export class Interface {

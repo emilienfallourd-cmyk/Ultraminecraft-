@@ -16,9 +16,9 @@ gy,gx=np.gradient(h,m);sl=np.hypot(gx,gy);dl=ni.distance_transform_edt(~lake)*m;
 n1=noise(500,5,1);n2=noise(140,4,2);n3=noise(1400,3,3)
 F=.90+.20*n1+.14*n2+.12*n3;F=np.where(h>380,F*.85,F)
 # emprise reelle des batiments : la jungle s'arrete juste derriere
-EMP=dict(station=(-70,-31,36,40),port=(-66,-45,66,38),phare=(-9,-12,26,15),belvedere=(-14,-14,19,14),turbine=(-13,-15,14,11),camp=(-19,-16,18,18),relais=(-8,-8,17,17),nurserie=(-23,-26,25,26))
+EMP=dict(hotel=(-88,-92,92,96),accueil=(-92,-86,96,92),ponton=(-20,-26,20,18),roi=(-16,-16,20,16),combe=(-10,-10,12,10),carillon=(-10,-10,10,10),port=(-66,-45,66,38),phare=(-9,-12,26,15),belvedere=(-14,-14,19,14))
 def drect(p,b): return np.hypot(np.maximum(np.maximum(p['x']+b[0]-X,X-p['x']-b[2]),0),np.maximum(np.maximum(p['y']+b[1]-Y,Y-p['y']-b[3]),0))
-val=dict(cornes=.34,lac=.52,vents=.20,plaques=.60,roi=.56,combe=.98,geants=.38)
+val=dict(cornes=.34,lac=.52,vents=.20,plaques=.24,roi=.62,combe=1.05,geants=.60)
 for k,e in enumerate(L['enc']):
     M=enc==k+1;v=val[e['id']];g=np.clip(v*1.25+.55*(n2*.6+n1*.5)-.10,0,1.);F=np.where(M,g,F)
 F*=1-sm(.85,1.35,sl);F*=sm(3.5,8.5,road);F*=sm(1.5,5,fence);F*=sm(2.5,9,h);F*=sm(2,14,dl);F[lake]=0
@@ -39,7 +39,7 @@ def filt(a): b=a.astype(np.int16).copy();b[...,1:]-=a[...,:-1].astype(np.int16);
 open(OUT+'data/biomes.bin','wb').write(zlib.compress(filt(bio).tobytes()+filt(u8(road/32)[None])[0].tobytes(),9))
 r1=lambda a:[round(float(v),1) for v in a]
 for n,p in L['pads'].items(): p['b']=list(EMP[n])
-lay=dict(roads=[dict(p=[r1((*p,z)) for p,z in zip(r,rz)]) for r,rz in zip(L['roads'],L['rz'])],enc=[dict(id=e['id'],n=e['n'],x=e['x'],y=e['y'],gate=int(e['gate']),pts=[r1(p) for p in e['pts']]) for e in L['enc']],lakes=L['lakes'],pads=L['pads'])
+lay=dict(roads=[dict(n=n,p=[r1((*p,z)) for p,z in zip(r,rz)]) for r,rz,n in zip(L['roads'],L['rz'],L['noms'])],enc=[dict(id=e['id'],n=e['n'],x=e['x'],y=e['y'],gate=int(e['gate']),gates=[int(g) for g in e['gates']],vide=e['vide'],pts=[r1(p) for p in e['pts']]) for e in L['enc']],lakes=L['lakes'],pads=L['pads'])
 # contours des lacs : grille d'eau 8 m
 LW=[]
 for l in L['lakes']:
@@ -61,7 +61,7 @@ def riv(x,y,n=600):
 lay['rivers']=[riv(1760,800),riv(1900,-1050,140),riv(-300,-300,170),riv(-520,-1950,200)]
 json.dump(lay,open(OUT+'data/plan.json','w'),separators=(',',':'))
 print('foret',(F>.4).sum()*16/1e6,'km2',[len(r) for r in lay['rivers']],[r[-1][2] for r in lay['rivers']],[r[0][2] for r in lay['rivers']])
-# carte du garde (style papier)
+# carte du visiteur (style papier)
 s=np.clip(.72+(-gx-gy)*.32,.35,1.15);c=np.zeros((N,N,3));c[:]=[.80,.76,.60];g=np.array([.52,.62,.40]);c=c*(1-F[...,None]*.85)+g*F[...,None]*.85;t=sm(.8,1.5,sl)[...,None];c=c*(1-t)+np.array([.66,.58,.48])*t;c*=s[...,None]
 ct=np.abs(((ni.gaussian_filter(h,2)/50)%1)-.5)>.5-np.clip(sl*m/50*.9,.01,.12);c[ct&(h>5)]*=.86;w=(h<0)|lake;dsea=ni.distance_transform_edt(h<0)*m;c[w]=[.52,.68,.70];c[h<0]=np.stack([.45+.12*np.exp(-dsea/220)[h<0],.62+.10*np.exp(-dsea/220)[h<0],.68+.05*np.exp(-dsea/220)[h<0]],-1);e=ni.binary_dilation(w)&~w;c[e]=[.25,.30,.28];c*=(1+.03*n2)[...,None]
 im=Image.fromarray(u8(c));dr=ImageDraw.Draw(im);Q=lambda q:((q[0]+W/2)/m,(q[1]+W/2)/m)
