@@ -130,7 +130,7 @@ b(m, x, y, z, sx, sy, sz, c = 0xffffff, r = {}, ao = 1) { [m, c] = this.m_(m, c)
   mur(x, z, hx, hz, ry = 0, y0 = 0, y1 = 3) { this.murs.push({ x, z, hx, hz, ry, y0, y1 }); return this; }
   /** plancher marchable ; pente : y1 à l'extrémité +x */
   sol(x, z, hx, hz, y, ry = 0, y1 = y) { this.sols.push({ x, z, hx, hz, ry, y, y1 }); return this; }
-  finit(monde, vue = 900, detail = 260) {
+  finit(monde, vue = 900, detail = 260) { for (const f of this.avant || []) f();
     const g = new THREE.Group(), v = new THREE.Vector3(), nm = new THREE.Matrix3();
     for (const { n, c, L } of this.poses.values()) { const tri = KIT[n].p.reduce((s, q) => s + q.I.length, 0) / 3;
       if (L.length >= 4 || L.length > 1 && tri > 9000) {
