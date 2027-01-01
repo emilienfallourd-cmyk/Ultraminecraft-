@@ -8,6 +8,11 @@ export const CLAIRIERES = [
   { x: 222, z: -150, hx: 24, hz: 22 }, // passerelle
   { x: 290, z: 236, hx: 26, hz: 24 }, // carillon
 ];
+/** plateaux des deux quartiers, ramenés au niveau de leur bâtiment central (rx, rz) */
+export const PLATEAUX = [
+  { x: 165, z: -552, hx: 106, hz: 104, rx: 165, rz: -565 },
+  { x: 466, z: 268, hx: 134, hz: 124, rx: 450, rz: 270 },
+];
 /** terrasses aplanies au bord de la boucle : id, centre, demi-côtés, cap */
 export const TERRASSES = [
   { id: 'relais', x: -27, z: -521, hx: 20, hz: 13, ry: 2.39 }, // restaurant panoramique, avant la Grande Prairie

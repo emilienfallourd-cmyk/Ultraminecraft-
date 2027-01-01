@@ -1,6 +1,6 @@
 // Socle commun : qualité, uniformes partagés, relief, matériaux
 import * as THREE from 'three';
-import { CLAIRIERES, TERRASSES, VISITE } from './zones.js';
+import { CLAIRIERES, PLATEAUX, TERRASSES, VISITE } from './zones.js';
 export const TAILLE = 8192, DEMI = 4096, N = 2048, PAS = 4;
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -166,6 +166,7 @@ export async function chargeIle() {
 /** aménagement : terrasses nivelées, clairières et bas-côtés ouverts autour des lieux de visite, des routes et des clôtures */
 function amenage() {
   const H = ile.H, R = ile.route, B = ile.bio, p = ile.plan, S = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+  for (const t of PLATEAUX) { const m = 26, y = haut(t.rx, t.rz); for (let j = Math.floor((t.z - t.hz - m + DEMI) / PAS); j <= (t.z + t.hz + m + DEMI) / PAS; j++) for (let i = Math.floor((t.x - t.hx - m + DEMI) / PAS); i <= (t.x + t.hx + m + DEMI) / PAS; i++) { const u = Math.abs(i * PAS - DEMI - t.x) - t.hx, v = Math.abs(j * PAS - DEMI - t.z) - t.hz, d = Math.hypot(Math.max(u, 0), Math.max(v, 0)), k = j * N + i, e = y - .04 - H[k]; H[k] += e * (1 - S(0, m, d)) * S(5, 13, R[k] / 255 * 32) * (1 - S(4.5, 9, Math.abs(e))); } }
   for (const t of TERRASSES) { // nivellement : le talus se raccorde sur une quinzaine de mètres, sans toucher la chaussée
     const m = 15, r = Math.hypot(t.hx, t.hz) + m, c = Math.cos(t.ry || 0), s = Math.sin(t.ry || 0), i0 = Math.floor((t.x - r + DEMI) / PAS), i1 = Math.ceil((t.x + r + DEMI) / PAS), j0 = Math.floor((t.z - r + DEMI) / PAS), j1 = Math.ceil((t.z + r + DEMI) / PAS); let q = 0, n = 0;
     for (const u of [-.8, 0, .8]) for (const v of [-.8, 0, .8]) { q += haut(t.x + u * t.hx * c + v * t.hz * s, t.z - u * t.hx * s + v * t.hz * c); n++; } t.y = q / n;

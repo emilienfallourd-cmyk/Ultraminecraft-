@@ -117,7 +117,7 @@ export const VILLE = {
     // portiques du pavillon : côté place et côté héliport
     this.portique(K, 12.9, 1, 44, 6.7, 5.6, 'MORNE-BRUME'); this.portique(K, -12.9, -1, 44, 6.7, 5.6, 'BIENVENUE');
     // jardins réguliers et allées qui relient tout
-    this.parterre(K, -20, 92, 54, 38, { g: 1 }); this.parterre(K, 64.5, 40, 21, 34, { centre: 'stele', g: 3, e: .7 }); K.b('dalle', -3, -.43, 66.6, 4, .5, 13.2); K.sol(-3, 66.6, 2, 6.6, .07); K.b('dalle', 53, -.43, 40, 3, .5, 4); K.sol(53, 40, 1.5, 2, .07);
+    this.parterre(K, -18, 86, 50, 28, { g: 1 }); this.parterre(K, 64.5, 40, 21, 34, { centre: 'stele', g: 3, e: .7 }); K.b('dalle', -3, -.43, 66.6, 4, .5, 13.2); K.sol(-3, 66.6, 2, 6.6, .07); K.b('dalle', 53, -.43, 40, 3, .5, 4); K.sol(53, 40, 1.5, 2, .07);
     { const P = [[-54, -4], [-54, 24]]; K.b('dalle', -60, -.43, 2, 3.4, .5, 44); K.sol(-60, 2, 1.7, 22, .07); void P; this.alignement(K, [[-63.6, -14], [-63.6, 14]], 7, 11, .85); this.haie(K, -57.2, -16, -57.2, 22); }
     // voirie de service entre la route et l'atelier
     K.b('asphalte', 84, -.45, 62, 15, .5, 14); K.sol(84, 62, 7.5, 7, .05); this.voiture(K, 81, 60, .2, 'fourgon'); this.voiture(K, 87, 64, -.3, 'tout'); K.finit(this, 1100);
