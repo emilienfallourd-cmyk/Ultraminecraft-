@@ -34,6 +34,8 @@ La qualité d'image se choisit dans les réglages (Économe, Équilibré, Élev�
 - `js/` moteur, monde et règles ; `css/`, `index.html` interface ;
 - `data/`, `tex/`, `son/` données produites par `tools/` ;
 - `js/parc.js`, `js/batiments.js`, `js/decor.js` construisent le parc : béton, acier galvanisé, zinc à joints debout, pierre de lave ; le bois reste à l'intérieur de l'hôtel.
+- `js/ville.js` bâtit la ville des visiteurs (galeries, muséum, planétarium, serre, résidences, lagon, parkings, services au bord de la boucle) et la voirie : bordures, marquage, éclairage, glissières.
+- `js/zones.js` est le plan d'aménagement : clairières, terrasses nivelées et routes ouvertes aux visiteurs ; `js/base.js` l'applique au relief et à la végétation au chargement.
 - `js/atelier.js` assemble les pièces et calcule les matières ; `Atelier.fer` convertit une structure de bois en acier.
 - `js/scenes.js`, `js/histoire.js` racontent l'histoire ; `js/gens.js` anime les personnages ; `js/traque.js` règle les poursuites de nuit.
 - `js/vegetation.js` sème la jungle : 11 essences d'arbres, 11 plantes de sous-bois et un couvre-sol, avec une lisière serrée le long des routes et des massifs autour des bâtiments.

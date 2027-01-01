@@ -91,7 +91,7 @@ export class Ciel {
   immediat() { this.astres(); for (let k = 0; k < 2; k++) { this.nuages.rend(this.r, this.C[k]); } this.fEnv.u.uA.value = this.C[0].texture; this.fEnv.u.uB.value = this.C[1].texture; this.fEnv.u.uM.value = 0; this.cible = 2; this.pas = 0; this.envNow(); this.ombreNow(); }
   envNow() {
     const v = this.fEnv.u.uVert.value, L = G.uCouleurSoleil.value, a = this.u.uAmb.value; const y = Math.max(G.uVersSoleil.value.y, 0); v.setRGB((L.r * y + a.r * .4) * .115, (L.g * y + a.g * .4) * .118, (L.b * y + a.b * .4) * .055);
-    this.fEnv.rend(this.r, this.env); const n = this.pm.fromEquirectangular(this.env.texture, this.rtPM); this.rtPM = n; this.scene.environment = n.texture; this.scene.environmentIntensity = 1 + 2.6 * (this.nuit || 0); this.r.setRenderTarget(null); this.age = 0;
+    this.fEnv.rend(this.r, this.env); const n = this.pm.fromEquirectangular(this.env.texture, this.rtPM); this.rtPM = n; this.scene.environment = n.texture; this.scene.environmentIntensity = lerp(lerp(.56, .86, smooth(.45, .85, this.couvert)), 3.6, this.nuit || 0); this.r.setRenderTarget(null); this.age = 0;
   }
   ombreNow() { this.solOmbre = this.solOmbre || new THREE.Vector3(); this.solOmbre.copy(G.uVersSoleil.value); this.fOmbre.rend(this.r, this.ombre); this.r.setRenderTarget(null); }
   maj(dt, cam) {

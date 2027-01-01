@@ -1,5 +1,6 @@
 // Socle commun : qualité, uniformes partagés, relief, matériaux
 import * as THREE from 'three';
+import { CLAIRIERES, TERRASSES, VISITE } from './zones.js';
 export const TAILLE = 8192, DEMI = 4096, N = 2048, PAS = 4;
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -13,9 +14,9 @@ export const hash2 = (x, y, s = 0) => { let h = Math.imul(x | 0, 374761393) + Ma
 const tactile = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && !matchMedia('(pointer:fine)').matches;
 const NIVEAUX = {
   bas: { nom: 'Économe', echelle: .7, dprMax: 1.1, ombre: 1024, portee: [22, 85], tex: 512, dinoTex: 1, ciel: 1024, pano: 1024, msaa: 0, ao: false, vol: 0, rayons: false, ssr: false, herbe: [72, .62], herbeLoin: 0, arbres: [26, 85, 900], dens: .55, plantes: 42, grille: 16, lod: 1.9, traine: 90 },
-  moyen: { nom: 'Équilibré', echelle: .85, dprMax: 1.5, ombre: 1536, portee: [26, 120], tex: 1024, dinoTex: 1, ciel: 1536, pano: 2048, msaa: 0, ao: true, vol: 6, rayons: true, ssr: false, herbe: [96, .56], herbeLoin: 60, arbres: [34, 120, 1600], dens: .8, plantes: 60, grille: 24, lod: 2.2, traine: 130 },
-  haut: { nom: 'Élevé', echelle: 1, dprMax: 1.5, ombre: 2048, portee: [30, 170], tex: 1024, dinoTex: 2, ciel: 2560, pano: 4096, msaa: 4, ao: true, vol: 14, rayons: true, ssr: true, brins: 96, herbe: [150, .48], herbeLoin: 110, arbres: [48, 170, 2600], dens: 1, plantes: 90, grille: 32, lod: 2.4, traine: 180 },
-  ultra: { nom: 'Cinéma', echelle: 1, dprMax: 2, ombre: 4096, portee: [36, 230], tex: 1024, dinoTex: 2, ciel: 4096, pano: 4096, msaa: 4, ao: true, vol: 22, rayons: true, ssr: true, brins: 130, herbe: [200, .44], herbeLoin: 150, arbres: [65, 230, 3600], dens: 1, plantes: 120, grille: 32, lod: 3.2, traine: 260 },
+  moyen: { nom: 'Équilibré', echelle: .85, dprMax: 1.5, ombre: 1536, portee: [28, 150], tex: 1024, dinoTex: 1, ciel: 1536, pano: 2048, msaa: 0, ao: true, vol: 6, rayons: true, ssr: false, herbe: [96, .56], herbeLoin: 60, arbres: [34, 120, 1600], dens: .8, plantes: 60, grille: 24, lod: 2.2, traine: 130 },
+  haut: { nom: 'Élevé', echelle: 1, dprMax: 1.5, ombre: 2048, portee: [34, 240], tex: 1024, dinoTex: 2, ciel: 2560, pano: 4096, msaa: 4, ao: true, vol: 14, rayons: true, ssr: true, brins: 96, herbe: [150, .48], herbeLoin: 110, arbres: [48, 170, 2600], dens: 1, plantes: 90, grille: 32, lod: 2.4, traine: 180 },
+  ultra: { nom: 'Cinéma', echelle: 1, dprMax: 2, ombre: 4096, portee: [40, 320], tex: 1024, dinoTex: 2, ciel: 4096, pano: 4096, msaa: 4, ao: true, vol: 22, rayons: true, ssr: true, brins: 130, herbe: [200, .44], herbeLoin: 150, arbres: [65, 230, 3600], dens: 1, plantes: 120, grille: 32, lod: 3.2, traine: 260 },
 };
 /** zone des bâtiments couverte par le masque des sols construits : x0, z0, côté */
 export const ZONE = [-420, -960, 1536];
@@ -31,14 +32,14 @@ export const G = {
   uTemps: { value: 0 }, uSoleil: { value: new THREE.Vector3(.4, .7, .3) }, uCouleurSoleil: { value: new THREE.Color(1, 1, 1) }, uVersSoleil: { value: new THREE.Vector3(.4, .7, .3) },
   uHaut: { value: null }, uNorm: { value: null }, uBio: { value: null }, uOmbreMonde: { value: null }, uBruit: { value: null }, uEnvEq: { value: null },
   uVent: { value: new THREE.Vector3(.8, .6, .5) }, uCam: { value: new THREE.Vector3() }, uBrume: { value: new THREE.Vector4(.00011, .0007, .012, 0) }, uPluie: { value: 0 }, uMouille: { value: 0 }, uJour: { value: 1 },
-  uPortee: { value: new THREE.Vector2(...Q.portee) }, uJoueur: { value: new THREE.Vector3() }, uForet: { value: 0 }, uEclair: { value: 0 }, uMasque: { value: null },
+  uPortee: { value: new THREE.Vector2(...Q.portee) }, uJoueur: { value: new THREE.Vector3() }, uForet: { value: 0 }, uEclair: { value: 0 }, uMasque: { value: null }, uLumCarte: { value: null }, uLumNuit: { value: 0 },
 };
 // ---------- morceaux de shader globaux
 const C = THREE.ShaderChunk;
 export const COMMUN = /* glsl */`
 #ifndef MB_COMMUN
 #define MB_COMMUN
-uniform float uTemps,uPluie,uMouille,uJour,uForet,uEclair; uniform vec3 uSoleil,uCouleurSoleil,uVersSoleil,uVent,uCam,uJoueur; uniform vec4 uBrume; uniform vec2 uPortee;
+uniform float uTemps,uPluie,uMouille,uJour,uForet,uEclair; uniform vec3 uSoleil,uCouleurSoleil,uVersSoleil,uVent,uCam,uJoueur; uniform vec4 uBrume; uniform vec2 uPortee; uniform sampler2D uLumCarte; uniform float uLumNuit;
 uniform highp sampler2D uHaut; uniform sampler2D uNorm,uBio,uOmbreMonde,uBruit,uEnvEq;
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -49,7 +50,7 @@ vec4 bio(vec2 p){return texture2D(uBio,(p+${DEMI}.)/${TAILLE}.);}
 vec2 eqUV(vec3 d){return vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);}
 vec3 cielFlou(vec3 d){d.y=max(d.y,.035);return textureLod(uEnvEq,eqUV(normalize(d)),1.).rgb;}
 float ombreMonde(vec3 p){vec2 s=texture2D(uOmbreMonde,(p.xz+${DEMI}.)/${TAILLE}.).rg;float y=clamp((p.y-relief(p.xz))/16.,0.,1.);
- float n=texture2D(uBruit,(p.xz+uVersSoleil.xz/max(uVersSoleil.y,.15)*600.)*.00016+uTemps*.0006).r;return mix(s.r,s.g,y)*mix(1.,.45+.55*smoothstep(.34,.60,n),uBrume.w);}
+ float n=texture2D(uBruit,(p.xz+uVersSoleil.xz/max(uVersSoleil.y,.15)*600.)*.00016+uTemps*.0006).r;return mix(s.r,s.g,y)*mix(1.,.74+.26*smoothstep(.34,.60,n),uBrume.w);}
 // brume : extinction homogène + nappe basse, teintée par le ciel réel
 vec3 brumeAir(vec3 c,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 r=v/max(d,.001);float b=uBrume.z;float k=abs(r.y)<1e-3?1.:(1.-exp(-b*r.y*d))/(b*r.y*d);
  float od=d*uBrume.x+uBrume.y*exp(-b*max(uCam.y,0.))*d*k*(1.-exp(-d*.006));float t=exp(-od);float mu=max(dot(r,uVersSoleil),0.);
@@ -91,6 +92,10 @@ C.fog_fragment = '#ifdef USE_FOG\n gl_FragColor.rgb=brumeAir(gl_FragColor.rgb,vM
  #endif
  directLight.color*=mbOmbre;
  RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+ #ifdef MB_LUM
+  // lampes du parc : éclairement précalculé au sol, atténué en hauteur
+  if(uLumNuit>.02){vec2 ul=(vMonde.xz-vec2(${ZONE[0].toFixed(1)},${ZONE[1].toFixed(1)}))/${ZONE[2].toFixed(1)};if(ul.x>0.&&ul.y>0.&&ul.x<1.&&ul.y<1.){vec3 lm=texture2D(uLumCarte,ul).rgb;lm*=lm*5.;float hl=max(vMonde.y-relief(vMonde.xz)-3.2,0.);vec3 nl=inverseTransformDirection(geometryNormal,viewMatrix);reflectedLight.directDiffuse+=material.diffuseColor*lm*uLumNuit*exp(-hl*.42)*(.34+.66*max(nl.y,0.))*.318;}}
+ #endif
  #ifdef MB_TRANSLUCIDE
   { float tr=pow(max(dot(geometryViewDir,-directLight.direction),0.),3.)*.9+max(-dot(geometryNormal,directLight.direction),0.)*.55; reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*vec3(1.20,1.22,.42)*tr*.318*MB_TRANSLUCIDE; }
  #endif
@@ -143,6 +148,7 @@ export async function chargeIle() {
   for (let c = 0; c < 5; c++) for (let y = 0; y < m; y++) { let v = 0; for (let x = 0; x < m; x++) { const i = y * m + x; v = v + B[c * m2 + i] & 255; if (c < 4) bio[i * 4 + c] = v; else sec[i] = v; } }
   const R = ile.route = new Uint8Array(n2); for (let y = 0, o = 5 * m2; y < N; y++) { let v = 0; for (let x = 0; x < N; x++) { v = v + B[o + y * N + x] & 255; R[y * N + x] = v; } }
   ile.bio = bio;
+  ile.bio = bio; amenage();
   const nm = new Uint8Array(n2 * 4); for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
     const dx = H[x < N - 1 ? i + 1 : i] - H[x ? i - 1 : i], dy = H[y < N - 1 ? i + N : i] - H[y ? i - N : i], l = 1 / Math.hypot(dx, dy, 8); nm[i * 4] = (-dx * l * .5 + .5) * 255; nm[i * 4 + 1] = (-dy * l * .5 + .5) * 255; nm[i * 4 + 2] = sec[(y >> 1) * m + (x >> 1)]; nm[i * 4 + 3] = R[i]; }
   ile.nm = nm;
@@ -156,6 +162,22 @@ export async function chargeIle() {
   const A = new Float32Array(nb * nb * 4), S = [0, 0, 0, 0]; for (const [c, k, g, w] of P) { S[c] += w; for (let y = 0; y < nb; y++) for (let x = 0; x < nb; x++) { const fx = x / nb * k, fy = y / nb * k, ix = fx | 0, iy = fy | 0; let u = fx - ix, v = fy - iy; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const jx = (ix + 1) % k, jy = (iy + 1) % k; A[(y * nb + x) * 4 + c] += w * lerp(lerp(g[iy * k + ix], g[iy * k + jx], u), lerp(g[jy * k + ix], g[jy * k + jx], u), v); } }
   for (let i = 0; i < A.length; i++) D[i] = clamp((A[i] / S[i & 3] - .5) * 1.5 + .5) * 255;
   const t = tex(D, nb, THREE.RGBAFormat, THREE.UnsignedByteType, true); t.wrapS = t.wrapT = THREE.RepeatWrapping; G.uBruit.value = t;
+}
+/** aménagement : terrasses nivelées, clairières et bas-côtés ouverts autour des lieux de visite, des routes et des clôtures */
+function amenage() {
+  const H = ile.H, R = ile.route, B = ile.bio, p = ile.plan, S = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+  for (const t of TERRASSES) { // nivellement : le talus se raccorde sur une quinzaine de mètres, sans toucher la chaussée
+    const m = 15, r = Math.hypot(t.hx, t.hz) + m, c = Math.cos(t.ry || 0), s = Math.sin(t.ry || 0), i0 = Math.floor((t.x - r + DEMI) / PAS), i1 = Math.ceil((t.x + r + DEMI) / PAS), j0 = Math.floor((t.z - r + DEMI) / PAS), j1 = Math.ceil((t.z + r + DEMI) / PAS); let q = 0, n = 0;
+    for (const u of [-.8, 0, .8]) for (const v of [-.8, 0, .8]) { q += haut(t.x + u * t.hx * c + v * t.hz * s, t.z - u * t.hx * s + v * t.hz * c); n++; } t.y = q / n;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const dx = i * PAS - DEMI - t.x, dz = j * PAS - DEMI - t.z, u = Math.abs(dx * c - dz * s) - t.hx, v = Math.abs(dx * s + dz * c) - t.hz, d = Math.hypot(Math.max(u, 0), Math.max(v, 0)), k = j * N + i, w = (1 - S(2, m, d)) * S(5, 11, R[k] / 255 * 32); H[k] += (t.y - H[k]) * w; }
+  }
+  const m = 1024, pas = TAILLE / m, W = new Float32Array(m * m), met = (i, j, w) => { if (i >= 0 && j >= 0 && i < m && j < m && w > W[j * m + i]) W[j * m + i] = w; }, bord = (x, z) => 7 * Math.sin(x * .071 + z * .043) + 5 * Math.sin(z * .113 - x * .037);
+  const rect = (x, z, hx, hz, ry, f) => { const r = Math.hypot(hx, hz) + 30, c = Math.cos(ry), s = Math.sin(ry); for (let j = Math.floor((z - r + DEMI) / pas); j <= (z + r + DEMI) / pas; j++) for (let i = Math.floor((x - r + DEMI) / pas); i <= (x + r + DEMI) / pas; i++) { const X = (i + .5) * pas - DEMI, Z = (j + .5) * pas - DEMI, dx = X - x, dz = Z - z, u = Math.abs(dx * c - dz * s) - hx, v = Math.abs(dx * s + dz * c) - hz, d = u < 0 && v < 0 ? Math.max(u, v) : Math.hypot(Math.max(u, 0), Math.max(v, 0)); met(i, j, 1 - S(-4, f, d + bord(X, Z))); } };
+  for (const o of CLAIRIERES) rect(o.x, o.z, o.hx, o.hz, 0, 12); for (const t of TERRASSES) rect(t.x, t.z, t.hx + 9, t.hz + 9, t.ry || 0, 12);
+  // bas-côtés des routes de visite et couloir de surveillance le long des clôtures
+  for (const r of p.roads) if (VISITE.includes(r.n)) for (const q of r.p) { const ci = (q[0] + DEMI) / pas, cj = (q[1] + DEMI) / pas; for (let j = Math.floor(cj - 4); j <= cj + 4; j++) for (let i = Math.floor(ci - 4); i <= ci + 4; i++) { const X = (i + .5) * pas - DEMI, Z = (j + .5) * pas - DEMI; met(i, j, 1 - S(13, 25, Math.hypot(X - q[0], Z - q[1]) + bord(X, Z) * .5)); } }
+  for (const e of p.enc) { const P = e.pts; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 6); for (let t = 0; t < n; t++) { const x = a[0] + (b[0] - a[0]) * t / n, z = a[1] + (b[1] - a[1]) * t / n, ci = (x + DEMI) / pas, cj = (z + DEMI) / pas; for (let j = Math.floor(cj - 3); j <= cj + 3; j++) for (let i = Math.floor(ci - 3); i <= ci + 3; i++) met(i, j, .96 * (1 - S(9, 17, Math.hypot((i + .5) * pas - DEMI - x, (j + .5) * pas - DEMI - z)))); } } }
+  for (let k = 0; k < W.length; k++) { const w = W[k]; if (!w) continue; B[k * 4] *= 1 - w; B[k * 4 + 3] *= 1 - w; B[k * 4 + 2] *= 1 - w * .9; B[k * 4 + 1] = Math.max(B[k * 4 + 1], w * 225); }
 }
 export function haut(x, z) { let gx = clamp((x + DEMI) / PAS, 0, N - 1.01), gz = clamp((z + DEMI) / PAS, 0, N - 1.01); const i = gx | 0, j = gz | 0, H = ile.H, k = j * N + i; gx -= i; gz -= j; return (H[k] * (1 - gx) + H[k + 1] * gx) * (1 - gz) + (H[k + N] * (1 - gx) + H[k + N + 1] * gx) * gz; }
 export function normale(x, z, o = new THREE.Vector3(), e = 2) { return o.set(haut(x - e, z) - haut(x + e, z), 2 * e, haut(x, z - e) - haut(x, z + e)).normalize(); }
